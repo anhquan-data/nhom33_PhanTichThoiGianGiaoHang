@@ -11,7 +11,7 @@ __pycache__/
 .ruff_cache/
 
 # Dữ liệu dự án & kết quả sinh ra từ mã (tránh đẩy tệp nặng > 50 MB)
-data/
+# data/
 ket_qua/
 
 # Tệp tạm của hệ điều hành & trình soạn thảo
