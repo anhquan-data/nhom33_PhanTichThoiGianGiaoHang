@@ -17,3 +17,4 @@ python-dateutil==4.0.0
 PyYAML==6.0.4
 ruff==0.17.6
 tzdata==2026.6
+kagglehub==1.0.3
