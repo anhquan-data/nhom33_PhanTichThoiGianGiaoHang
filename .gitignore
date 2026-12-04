@@ -1,26 +1,22 @@
-.venv/ 
-env/ 
-venv/ 
-ENV/
+# Môi trường ảo Python
+.venv/
+venv/
+env/
 
-__pycache__/ 
-*.py[cod] 
+# Tệp biên dịch & bộ nhớ đệm (cache)
+__pycache__/
+*.py[cod]
 *$py.class
-
-data/raw/ 
-data/interim/ 
-data/processed/ 
-data/external/ 
-!data/raw/CACH_LAY_DU_LIEU.md
-
-ket_qua/ 
-*.log
-
-.ipynb_checkpoints/
-
-.vscode/ 
-.idea/ 
-.DS_Store 
-Thumbs.db
-
 .pytest_cache/
+.ruff_cache/
+
+# Dữ liệu dự án & kết quả sinh ra từ mã (tránh đẩy tệp nặng > 50 MB)
+# data/
+ket_qua/
+
+# Tệp tạm của hệ điều hành & trình soạn thảo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.ipynb_checkpoints/

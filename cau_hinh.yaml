@@ -1,0 +1,7 @@
+nap_du_lieu:
+  dataset: "olistbr/brazilian-ecommerce"
+  thu_muc_raw: "data/raw"
+  file_can_lay:
+    - "olist_orders_dataset.csv"
+    - "olist_order_items_dataset.csv"
+    - "olist_products_dataset.csv"
