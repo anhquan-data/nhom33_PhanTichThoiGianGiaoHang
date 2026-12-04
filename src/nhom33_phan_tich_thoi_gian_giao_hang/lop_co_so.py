@@ -56,9 +56,7 @@ class LopNapCoSo(ABC):
 
     def __repr__(self) -> str:
         """Tao chuoi mo ta doi tuong bo nap phuc vu ghi nhat ky."""
-        return (
-            f"{self.__class__.__name__}" f"(duong_dan='{self._duong_dan.as_posix()}')"
-        )
+        return f"{self.__class__.__name__}(duong_dan='{self._duong_dan.as_posix()}')"
 
     def kiem_tra_duong_dan(self) -> None:
         """Kiem tra tep nguon co ton tai tren dia hay khong.
