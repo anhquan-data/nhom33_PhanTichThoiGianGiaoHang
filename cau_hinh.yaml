@@ -5,3 +5,14 @@ nap_du_lieu:
     - "olist_orders_dataset.csv"
     - "olist_order_items_dataset.csv"
     - "olist_products_dataset.csv"
+
+lam_sach:
+  cot_bat_buoc:
+    - "order_id"
+    - "order_status"
+    - "order_purchase_timestamp"
+  tu_khoa_cot_ngay:
+    - "_timestamp"
+    - "_date"
+    - "ngay"
+  tu_dien_thay_the: {}
