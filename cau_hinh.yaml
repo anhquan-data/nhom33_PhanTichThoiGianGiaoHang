@@ -5,3 +5,27 @@ nap_du_lieu:
     - "olist_orders_dataset.csv"
     - "olist_order_items_dataset.csv"
     - "olist_products_dataset.csv"
+  bang:
+    don_hang:
+      ten_tep: "olist_orders_dataset.csv"
+      cot_bat_buoc:
+        - "order_id"
+        - "order_status"
+        - "order_purchase_timestamp"
+        - "order_delivered_customer_date"
+    chi_tiet:
+      ten_tep: "olist_order_items_dataset.csv"
+      cot_bat_buoc:
+        - "order_id"
+        - "order_item_id"
+        - "product_id"
+        - "price"
+        - "freight_value"
+    san_pham:
+      ten_tep: "olist_products_dataset.csv"
+      cot_bat_buoc:
+        - "product_id"
+        - "product_category_name"
+  khoa_ghep:
+    don_hang: "order_id"
+    san_pham: "product_id"
