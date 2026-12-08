@@ -29,3 +29,14 @@ nap_du_lieu:
   khoa_ghep:
     don_hang: "order_id"
     san_pham: "product_id"
+
+lam_sach:
+  cot_bat_buoc:
+    - "order_id"
+    - "order_status"
+    - "order_purchase_timestamp"
+  tu_khoa_cot_ngay:
+    - "_timestamp"
+    - "_date"
+    - "ngay"
+  tu_dien_thay_the: {}
