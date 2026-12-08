@@ -40,3 +40,28 @@ lam_sach:
     - "_date"
     - "ngay"
   tu_dien_thay_the: {}
+
+phan_tich:
+  cot_bat_buoc:
+    - "order_id"
+    - "product_category_name"
+    - "freight_value"
+    - "order_purchase_timestamp"
+    - "order_delivered_customer_date"
+    - "order_estimated_delivery_date"
+  cot_danh_muc: "product_category_name"
+  cot_phi_ship: "freight_value"
+  cot_ngay_mua: "order_purchase_timestamp"
+  cot_ngay_giao_thuc_te: "order_delivered_customer_date"
+  cot_ngay_giao_du_kien: "order_estimated_delivery_date"
+  top_danh_muc: 10
+  phan_vi_cao: 0.9
+
+xuat_ban:
+  thu_muc_interim: "data/interim"
+  thu_muc_processed: "data/processed"
+  tep_du_lieu_sach: "data/processed/olist_da_lam_sach.csv"
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  tep_tom_tat: "ket_qua/tom_tat.json"
+  tep_nhat_ky: "ket_qua/nhat_ky.log"
