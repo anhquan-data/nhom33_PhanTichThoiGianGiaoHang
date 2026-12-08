@@ -49,7 +49,7 @@ class BoLamSach :
     def chuan_hoa_chuoi(self, ten_cot, tu_dien_thay_the = None):
         """Chuẩn hóa chuỗi cơ bản không dùng regex."""
         # 1. Chuyển dữ liệu trong cột sang chuỗi, xóa khoảng trắng 2 đầu và viết thường
-        chuoi = self.df[ten_cot].astype(str).str.strip().str.lower()
+        chuoi = self.df[ten_cot].astype(str).str.strip().str.lower().str.replace(r"\s+", " ", regex=True)
 
         # 2. Nếu có từ điển có các mục thay thế (ví dụ: {"tp.hcm": "Hồ Chí Minh", "hcm": "Hồ Chí Minh"}), thì thay thế các mục trong chuỗi
         if tu_dien_thay_the:
@@ -66,8 +66,9 @@ class BoLamSach :
         else :
             df_khac = du_lieu_khac.copy()
 
-        # Chuẩn hóa cột khóa
-        df_khac[cot_chung] = df_khac[cot_chung].astype(str).str.strip().str.lower()
+        # Chuẩn hóa cột khóa ở CẢ HAI BẢNG trước khi nối
+        self.df[cot_chung] = self.df[cot_chung].astype(str).str.strip().str.lower()
+        df_khac[cot_chung] = df_khac[cot_chung].astype(str).str.strip().str.lower().str.replace(r"\s+", " ", regex=True)
 
         # Nối 2 bảng
         self.df = pd.merge(self.df, df_khac, on = cot_chung, how = kieu_noi)
@@ -98,11 +99,8 @@ _TU_KHOA_NGAY_MAC_DINH = ("_timestamp", "_date", "ngay")
 class QuyTrinhLamSach(BoLamSach):
     """Dieu phoi quy trinh lam sach du lieu ke thua tu BoLamSach."""
 
-    def __init__(
-        self,
-        du_lieu: pd.DataFrame | str,
-        cau_hinh: dict[str, object] | None = None,
-    ) -> None:
+    def __init__(self, du_lieu: pd.DataFrame | str, cau_hinh: dict[str, object] | None = None,) -> None:
+        
         cfg = cau_hinh if cau_hinh is not None else self._doc_cau_hinh()
         cot_bat_buoc = cfg.get("cot_bat_buoc")
         super().__init__(du_lieu, cot_bat_buoc=cot_bat_buoc)
