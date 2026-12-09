@@ -246,3 +246,153 @@ class BoPhanTich:
     def so_danh_muc_top(self) -> int:
         """So luong danh muc hang dau dung cho thong ke va bieu do."""
         return self._top_n
+
+
+    def tong_hop_theo_nhom(self, theo: list[str]) -> pd.DataFrame:
+        """Tong hop cac chi so thoi gian giao va phi ship theo nhom cot.
+
+        Tham so:
+            theo: danh sach ten cot dung de gom nhom.
+
+        Tra ve:
+            DataFrame thong ke mo ta cho tung nhom.
+
+        Ngoai le:
+            DuLieuError: khi theo khong phai danh sach hoac danh sach rong.
+            ThieuCotError: khi mot ten cot trong theo khong co trong bang.
+        """
+        if not isinstance(theo, list) or not theo:
+            raise DuLieuError(
+                "Tham so 'theo' phai la danh sach ten cot khong rong."
+            )
+
+        cot_thieu = [cot for cot in theo if cot not in self._df.columns]
+        if cot_thieu:
+            raise ThieuCotError(
+                f"Cot gom nhom khong co trong bang du lieu: {cot_thieu}"
+            )
+
+        phan_vi = self._phan_vi_cao
+        nhom_gb = self._df.groupby(theo, as_index=False, observed=True)
+        ket_qua = nhom_gb.agg(
+            so_dong=("thoi_gian_giao_thuc_te", "count"),
+            thoi_gian_tb_ngay=("thoi_gian_giao_thuc_te", "mean"),
+            thoi_gian_trung_vi_ngay=("thoi_gian_giao_thuc_te", "median"),
+            thoi_gian_p90_ngay=(
+                "thoi_gian_giao_thuc_te",
+                lambda s: float(np.quantile(s.to_numpy(dtype=float), phan_vi)),
+            ),
+            thoi_gian_do_lech_chuan_ngay=(
+                "thoi_gian_giao_thuc_te",
+                lambda s: float(np.std(s.to_numpy(dtype=float), ddof=0)),
+            ),
+            phi_ship_tb_brl=(self._cot_phi_ship, "mean"),
+            tong_phi_ship_brl=(self._cot_phi_ship, "sum"),
+            ty_le_giao_tre_phan_tram=(
+                "giao_tre",
+                lambda s: float(np.mean(s.to_numpy(dtype=float)) * 100.0),
+            ),
+        )
+
+        cot_so_thuc = [
+            "thoi_gian_tb_ngay",
+            "thoi_gian_trung_vi_ngay",
+            "thoi_gian_p90_ngay",
+            "thoi_gian_do_lech_chuan_ngay",
+            "phi_ship_tb_brl",
+            "tong_phi_ship_brl",
+            "ty_le_giao_tre_phan_tram",
+        ]
+        ket_qua[cot_so_thuc] = ket_qua[cot_so_thuc].round(2)
+
+        if theo == ["quy_mua"]:
+            return ket_qua.sort_values("quy_mua").reset_index(drop=True)
+        return ket_qua.sort_values(
+            "so_dong", ascending=False
+        ).reset_index(drop=True)
+
+    def tra_loi(self) -> dict[str, object]:
+        """Tinh cac chi so tong hop tra loi cau hoi nghien cuu cua nhom.
+
+        Tra ve:
+            Tu dien chua cac con so va chuoi ket luan chinh cua de tai.
+        """
+        tg = self._df["thoi_gian_giao_thuc_te"].to_numpy(dtype=float)
+        phi = self._df[self._cot_phi_ship].to_numpy(dtype=float)
+        tre = self._df["giao_tre"].to_numpy(dtype=float)
+
+        if len(self) > 1 and np.std(tg) > 0.0 and np.std(phi) > 0.0:
+            tuong_quan = float(np.corrcoef(phi, tg)[0, 1])
+        else:
+            tuong_quan = 0.0
+
+        bang_dm = self.tong_hop_theo_nhom([self._cot_danh_muc])
+        dm_lon_nhat = str(bang_dm.loc[0, self._cot_danh_muc])
+        tk_dm_lon = self[dm_lon_nhat]
+
+        vi_tri_cham = bang_dm["thoi_gian_tb_ngay"].idxmax()
+        dm_cham_nhat = str(bang_dm.loc[vi_tri_cham, self._cot_danh_muc])
+
+        vi_tri_phi_cao = bang_dm["phi_ship_tb_brl"].idxmax()
+        dm_phi_cao = str(bang_dm.loc[vi_tri_phi_cao, self._cot_danh_muc])
+
+        bang_quy = self.tong_hop_theo_nhom(["quy_mua"])
+        vi_tri_quy_tre = bang_quy["ty_le_giao_tre_phan_tram"].idxmax()
+        quy_tre_nhat = str(bang_quy.loc[vi_tri_quy_tre, "quy_mua"])
+
+        return {
+            "so_dong_phan_tich": len(self),
+            "so_nhom_danh_muc": len(self.danh_sach_danh_muc),
+            "thoi_gian_giao_tb_ngay": round(float(np.mean(tg)), 2),
+            "thoi_gian_giao_trung_vi_ngay": round(float(np.median(tg)), 2),
+            "thoi_gian_giao_p90_ngay": round(
+                float(np.quantile(tg, self._phan_vi_cao)), 2
+            ),
+            "phi_ship_tb_brl": round(float(np.mean(phi)), 2),
+            "ty_le_giao_tre_phan_tram": round(float(np.mean(tre) * 100.0), 2),
+            "tuong_quan_phi_ship_thoi_gian": round(tuong_quan, 4),
+            "danh_muc_nhieu_don_nhat": dm_lon_nhat,
+            "thoi_gian_tb_danh_muc_lon_nhat_ngay": tk_dm_lon[
+                "thoi_gian_tb_ngay"
+            ],
+            "danh_muc_giao_cham_nhat": dm_cham_nhat,
+            "danh_muc_phi_ship_cao_nhat": dm_phi_cao,
+            "quy_ty_le_tre_cao_nhat": quy_tre_nhat,
+        }
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop so lieu giao hang va phi van chuyen theo cac cot chi dinh.
+
+    Tham so:
+        df: bang du lieu don hang da lam sach.
+        theo: danh sach ten cot dung de gom nhom.
+
+    Tra ve:
+        Bang moi, moi dong la mot nhom kem cac cot thong ke mo ta.
+
+    Ngoai le:
+        DuLieuError: khi tham so dau vao sai kieu hoac danh sach theo rong.
+        BangRongError: khi bang du lieu khong co dong nao.
+        ThieuCotError: khi df thieu cot bat buoc hoac cot trong theo.
+        CotToanThieuError: khi mot cot bat buoc chua toan gia tri NaN.
+    """
+    return BoPhanTich(df).tong_hop_theo_nhom(theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra loi cau hoi phan tich chinh cua de tai bang cac chi so cu the.
+
+    Tham so:
+        df: bang du lieu don hang da lam sach.
+
+    Tra ve:
+        Tu dien anh xa ten chi so sang gia tri so hoac chuoi ket qua.
+
+    Ngoai le:
+        DuLieuError: khi dau vao khong phai DataFrame hop le.
+        BangRongError: khi bang du lieu khong co dong nao.
+        ThieuCotError: khi bang thieu cot bat buoc cho phan tich.
+        CotToanThieuError: khi mot cot bat buoc chua toan gia tri NaN.
+    """
+    return BoPhanTich(df).tra_loi()
