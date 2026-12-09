@@ -176,3 +176,73 @@ class BoPhanTich:
             ban_sao[self._cot_ngay_mua].dt.to_period("Q").astype(str)
         )
         return ban_sao.reset_index(drop=True)
+
+    @property
+    def du_lieu(self) -> pd.DataFrame:
+        """Ban sao DataFrame da tinh san cac bien dan xuat phan tich."""
+        return self._df.copy()
+
+    @property
+    def danh_sach_danh_muc(self) -> list[str]:
+        """Danh sach cac nhom danh muc san pham duy nhat da sap xep."""
+        cac_nhom = self._df[self._cot_danh_muc].dropna().astype(str).unique()
+        return sorted(cac_nhom.tolist())
+
+    def __len__(self) -> int:
+        """Tra ve tong so dong mat hang hop le dang duoc phan tich."""
+        return len(self._df)
+
+    def __repr__(self) -> str:
+        """Chuoi mo ta ngan gon trang thai cua doi tuong BoPhanTich."""
+        return (
+            f"BoPhanTich(so_dong={len(self._df)}, "
+            f"so_danh_muc={len(self.danh_sach_danh_muc)})"
+        )
+
+    def __getitem__(self, danh_muc: str) -> dict[str, float | int]:
+        """Truy xuat nhanh thong ke giao hang cua mot danh muc san pham.
+
+        Tham so:
+            danh_muc: ten nhom danh muc san pham can tra cuu.
+
+        Tra ve:
+            Tu dien chua so dong, thoi gian giao TB/trung vi, phi ship TB
+            va ty le giao tre (%) cua danh muc do.
+
+        Ngoai le:
+            DuLieuError: khi danh_muc khong ton tai trong du lieu.
+        """
+        khoa = str(danh_muc).strip().lower()
+        cot_dm = (
+            self._df[self._cot_danh_muc].astype(str).str.strip().str.lower()
+        )
+        nhom = self._df.loc[cot_dm == khoa]
+        if nhom.empty:
+            raise DuLieuError(f"Khong tim thay danh muc san pham: '{danh_muc}'")
+
+        tg = nhom["thoi_gian_giao_thuc_te"].to_numpy(dtype=float)
+        phi = nhom[self._cot_phi_ship].to_numpy(dtype=float)
+        tre = nhom["giao_tre"].to_numpy(dtype=float)
+
+        return {
+            "so_dong": len(nhom),
+            "thoi_gian_tb_ngay": round(float(np.mean(tg)), 2),
+            "thoi_gian_trung_vi_ngay": round(float(np.median(tg)), 2),
+            "phi_ship_tb_brl": round(float(np.mean(phi)), 2),
+            "ty_le_giao_tre_phan_tram": round(float(np.mean(tre) * 100.0), 2),
+        }
+
+    @property
+    def cot_danh_muc(self) -> str:
+        """Ten cot danh muc san pham dang su dung."""
+        return self._cot_danh_muc
+
+    @property
+    def cot_phi_ship(self) -> str:
+        """Ten cot phi van chuyen dang su dung."""
+        return self._cot_phi_ship
+
+    @property
+    def so_danh_muc_top(self) -> int:
+        """So luong danh muc hang dau dung cho thong ke va bieu do."""
+        return self._top_n
