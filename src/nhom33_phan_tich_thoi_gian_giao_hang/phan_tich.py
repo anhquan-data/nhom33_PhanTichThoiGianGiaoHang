@@ -247,7 +247,6 @@ class BoPhanTich:
         """So luong danh muc hang dau dung cho thong ke va bieu do."""
         return self._top_n
 
-
     def tong_hop_theo_nhom(self, theo: list[str]) -> pd.DataFrame:
         """Tong hop cac chi so thoi gian giao va phi ship theo nhom cot.
 
