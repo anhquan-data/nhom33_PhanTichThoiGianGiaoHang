@@ -82,3 +82,43 @@ def test_tong_hop_cot_gom_nhom_khong_ton_tai() -> None:
     with pytest.raises(ThieuCotError):
         tong_hop(df_sach, ["cot_khong_he_ton_tai"])
 
+
+def test_tra_loi_cau_hoi_hop_le() -> None:
+    """Truong hop thuong: tra_loi_cau_hoi tra ve du cac chi so vo huong."""
+    df_sach = _lay_bang_mau_sach()
+    dap_an = tra_loi_cau_hoi(df_sach)
+
+    assert isinstance(dap_an, dict)
+    assert dap_an["so_dong_phan_tich"] == 25
+    assert dap_an["ty_le_giao_tre_phan_tram"] == 12.0
+    for khoa in [
+        "thoi_gian_giao_tb_ngay",
+        "thoi_gian_giao_trung_vi_ngay",
+        "thoi_gian_giao_p90_ngay",
+        "phi_ship_tb_brl",
+        "danh_muc_nhieu_don_nhat",
+        "quy_ty_le_tre_cao_nhat",
+    ]:
+        assert khoa in dap_an
+        assert isinstance(dap_an[khoa], int | float | str)
+
+
+def test_tra_loi_cau_hoi_dau_vao_sai_kieu() -> None:
+    """Ca bien: Dau vao khong phai DataFrame phai phat DuLieuError."""
+    with pytest.raises(DuLieuError):
+        tra_loi_cau_hoi(None)  # type: ignore[arg-type]
+
+
+def test_bo_phan_tich_phuong_thuc_dac_biet() -> None:
+    """Kiem tra __len__, __repr__ va __getitem__ cua lop BoPhanTich."""
+    bo_pt = BoPhanTich(_lay_bang_mau_sach())
+
+    assert len(bo_pt) == 25
+    assert "BoPhanTich(so_dong=25" in repr(bo_pt)
+
+    tk_cool = bo_pt["cool_stuff"]
+    assert tk_cool["so_dong"] == 3
+    assert tk_cool["thoi_gian_tb_ngay"] > 0
+
+    with pytest.raises(DuLieuError):
+        _ = bo_pt["danh_muc_khong_co"]
