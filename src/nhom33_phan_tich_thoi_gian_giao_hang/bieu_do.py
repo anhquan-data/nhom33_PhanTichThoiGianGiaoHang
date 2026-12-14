@@ -71,6 +71,15 @@ class VeBieuDo:
             f"dpi={self._dpi}, so_dong={len(self._bo_phan_tich)})"
         )
 
+    def _luu_hinh(self, fig: Figure, ten_tep: str) -> Path:
+        """Luu Figure ra tep PNG trong thu_muc_ra va xoa noi dung hinh sau khi luu."""
+        self._thu_muc_ra.mkdir(parents=True, exist_ok=True)
+        tep_ra = self._thu_muc_ra / ten_tep
+        fig.tight_layout()
+        fig.savefig(tep_ra, dpi=self._dpi)
+        fig.clear()
+        return tep_ra
+
     def ve_thoi_gian_top_danh_muc(self) -> Path:
         """Ve bieu do so sanh thoi gian giao TB va P90 cua Top danh muc.
 
@@ -117,10 +126,8 @@ class VeBieuDo:
         ax.grid(axis="x", linestyle="--", alpha=0.4)
         ax.legend(loc="lower right")
 
-        tep_ra = self._thu_muc_ra / "h1_thoi_gian_giao_top_danh_muc.png"
-        fig.tight_layout()
-        fig.savefig(tep_ra, dpi=self._dpi)
-        return tep_ra
+        return self._luu_hinh(fig, "h1_thoi_gian_giao_top_danh_muc.png")
+
 
     def ve_tuong_quan_phi_ship_thoi_gian(self) -> Path:
         """Ve bieu do phan tan giua phi van chuyen va thoi gian giao thuc te.
@@ -166,10 +173,8 @@ class VeBieuDo:
         ax.grid(True, linestyle="--", alpha=0.35)
         ax.legend(loc="upper right")
 
-        tep_ra = self._thu_muc_ra / "h2_phi_ship_va_thoi_gian_giao.png"
-        fig.tight_layout()
-        fig.savefig(tep_ra, dpi=self._dpi)
-        return tep_ra
+        return self._luu_hinh(fig, "h2_phi_ship_va_thoi_gian_giao.png")
+
 
     def ve_xu_huong_theo_quy(self) -> Path:
         """Ve 2 bieu do con xep doc cho thoi gian giao va ty le tre theo quy.
@@ -222,10 +227,7 @@ class VeBieuDo:
         ax2.grid(axis="y", linestyle="--", alpha=0.4)
         ax2.legend(loc="upper left")
 
-        tep_ra = self._thu_muc_ra / "h3_xu_huong_giao_hang_theo_quy.png"
-        fig.tight_layout()
-        fig.savefig(tep_ra, dpi=self._dpi)
-        return tep_ra
+        return self._luu_hinh(fig, "h3_xu_huong_giao_hang_theo_quy.png")
 
     def xuat_tat_ca(self) -> list[Path]:
         """Tao thu muc dich va xuat toan bo 3 bieu do phan tich ra tep PNG.
