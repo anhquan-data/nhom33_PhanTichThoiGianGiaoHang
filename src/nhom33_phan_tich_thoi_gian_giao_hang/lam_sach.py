@@ -1,72 +1,149 @@
-import pandas as pd
+"""Mo-dun lam sach, chuan hoa va hop nhat du lieu don hang Olist."""
 
-class LoiDuLieu(Exception) :
-    """Ngoại lệ khi dữ liệu đầu vào vi phạm quy tắc (rỗng, thiếu cột, toàn NaN...)."""
+import logging
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+_LOGGER = logging.getLogger(__name__)
+_CAU_HINH_PATH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
+_TU_KHOA_NGAY_MAC_DINH = ("_timestamp", "_date", "ngay")
+
+
+class LoiDuLieu(Exception):
+    """Ngoai le khi du lieu dau vao vi pham quy tac (rong, thieu cot, toan NaN...)."""
+
     pass
 
-class BoLamSach :
-    """Lớp chịu trách nhiệm làm sạch, chuẩn hóa và hợp nhất dữ liệu."""
-    def __init__(self, du_lieu, cot_bat_buoc = None) :
-        # 1. Kiểm tra kiểu dữ liệu của đối số đầu vào có phải là đường dẫn hay không
-        if isinstance(du_lieu, str) :
-            df = pd.read_csv(du_lieu)
-        else :
-            df = du_lieu.copy() # Nếu không phải là đường dẫn, sao chép DataFrame để tránh thay đổi dữ liệu gốc
 
-        # 2. Kiểm tra xem DataFrame có rỗng hay không
-        if df.empty :
+class BoLamSach:
+    """Lop chiu trach nhiem lam sach, chuan hoa va hop nhat du lieu."""
+
+    def __init__(
+        self,
+        du_lieu: pd.DataFrame | str,
+        cot_bat_buoc: list[str] | None = None,
+    ) -> None:
+        """Khoi tao doi tuong BoLamSach va kiem tra rang buoc dau vao.
+
+        Tham so:
+            du_lieu: DataFrame hoac duong dan tep CSV dau vao.
+            cot_bat_buoc: danh sach ten cot bat buoc phai co va khong toan NaN.
+
+        Ngoai le:
+            LoiDuLieu: khi bang rong, thieu cot bat buoc hoac cot toan NaN.
+        """
+        # 1. Kiem tra kieu du lieu cua doi so dau vao co phai la duong dan hay khong
+        if isinstance(du_lieu, str):
+            df = pd.read_csv(du_lieu)
+        else:
+            df = du_lieu.copy()  # Sao chep DataFrame de tranh thay doi du lieu goc
+
+        # 2. Kiem tra xem DataFrame co rong hay khong
+        if df.empty:
             raise LoiDuLieu("Bảng dữ liệu rỗng!")
-        
-        # 3. Kiểm tra xem DataFrame có thiếu cột bắt buộc hay không
-        if cot_bat_buoc :
-            for col in cot_bat_buoc :
-                if col not in df.columns :
+
+        # 3. Kiem tra xem DataFrame co thieu cot bat buoc hay khong
+        if cot_bat_buoc:
+            for col in cot_bat_buoc:
+                if col not in df.columns:
                     raise LoiDuLieu(f"Bảng dữ liệu thiếu cột bắt buộc: {col}")
-                if df[col].isna().all() :
+                if df[col].isna().all():
                     raise LoiDuLieu(f"Cột bắt buộc '{col}' toàn giá trị NaN!")
 
         self.so_luong_ban_dau = len(df)
         self.df = df
 
-    def xu_ly_trung(self) :
-        """Xử lý các giá trị trùng lặp trong DataFrame."""
+    def xu_ly_trung(self) -> "BoLamSach":
+        """Xu ly cac gia tri trung lap trong DataFrame.
+
+        Tra ve:
+            Chinh doi tuong BoLamSach (self) de ho tro goi noi chuoi.
+        """
         self.df = self.df.drop_duplicates()
         return self
 
-    def xu_ly_thieu(self, mac_dinh = None) :
-        """Xử lý các giá trị thiếu trong DataFrame."""
-        if mac_dinh is not None :
+    def xu_ly_thieu(self, mac_dinh: object = None) -> "BoLamSach":
+        """Xu ly cac gia tri thieu trong DataFrame.
+
+        Tham so:
+            mac_dinh: gia tri dien thay the neu khac None; nguoc lai xoa dong thieu.
+
+        Tra ve:
+            Chinh doi tuong BoLamSach (self) de ho tro goi noi chuoi.
+        """
+        if mac_dinh is not None:
             self.df = self.df.fillna(mac_dinh)
-        else :
+        else:
             self.df = self.df.dropna()
         return self
 
-    def ep_kieu_ngay(self, ten_cot, dinh_dang = None) :
-        """Ép kiểu dữ liệu của cột ngày tháng về định dạng chuẩn."""
-        self.df[ten_cot] = pd.to_datetime(self.df[ten_cot], format = dinh_dang, errors = 'coerce')
+    def ep_kieu_ngay(self, ten_cot: str, dinh_dang: str | None = None) -> "BoLamSach":
+        """Ep kieu du lieu cua cot ngay thang ve dinh dang chuan.
+
+        Tham so:
+            ten_cot: ten cot ngay/gio can ep kieu.
+            dinh_dang: chuoi dinh dang thoi gian (tuy chon).
+
+        Tra ve:
+            Chinh doi tuong BoLamSach (self) de ho tro goi noi chuoi.
+        """
+        self.df[ten_cot] = pd.to_datetime(
+            self.df[ten_cot], format=dinh_dang, errors="coerce"
+        )
         return self
 
-    def chuan_hoa_chuoi(self, ten_cot, tu_dien_thay_the = None):
-        """Chuẩn hóa chuỗi: cắt khoảng trắng hai đầu, viết thường và gộp khoảng trắng thừa."""
-        # 1. Chuyển dữ liệu trong cột sang chuỗi, xóa khoảng trắng 2 đầu và viết thường
-        chuoi = self.df[ten_cot].astype(str).str.strip().str.lower().str.replace(r"\s+", " ", regex=True)
+    def chuan_hoa_chuoi(
+        self,
+        ten_cot: str,
+        tu_dien_thay_the: dict[str, str] | None = None,
+    ) -> "BoLamSach":
+        """Chuan hoa chuoi: cat khoang trang hai dau, viet thuong va gop khoang trang thua.
 
-        # 2. Nếu có từ điển có các mục thay thế (ví dụ: {"tp.hcm": "Hồ Chí Minh", "hcm": "Hồ Chí Minh"}), thì thay thế các mục trong chuỗi
+        Tham so:
+            ten_cot: ten cot chuoi can chuan hoa.
+            tu_dien_thay_the: tu dien anh xa tu dong nghia (tuy chon).
+
+        Tra ve:
+            Chinh doi tuong BoLamSach (self) de ho tro goi noi chuoi.
+        """
+        chuoi = (
+            self.df[ten_cot]
+            .astype(str)
+            .str.strip()
+            .str.lower()
+            .str.replace(r"\s+", " ", regex=True)
+        )
+
         if tu_dien_thay_the:
             chuoi = chuoi.replace(tu_dien_thay_the)
 
         self.df[ten_cot] = chuoi
         return self
 
-    def noi_bang(self, du_lieu_khac, cot_chung, kieu_noi = "inner") :
-        """Hợp nhất 2 bảng (kiểu nối mặc định = "inner")."""
-        # Nếu df_phu là đường dẫn file (chuỗi) thì đọc thành DataFrame, ngược lại thì copy
-        if isinstance(du_lieu_khac, str) :
+    def noi_bang(
+        self,
+        du_lieu_khac: pd.DataFrame | str,
+        cot_chung: str,
+        kieu_noi: str = "inner",
+    ) -> "BoLamSach":
+        """Hop nhat 2 bang (kieu noi mac dinh = 'inner').
+
+        Tham so:
+            du_lieu_khac: DataFrame hoac duong dan tep CSV cua bang phu.
+            cot_chung: ten cot khoa chung dung de ghep hai bang.
+            kieu_noi: kieu hop nhat bang (inner, left, right, outer).
+
+        Tra ve:
+            Chinh doi tuong BoLamSach (self) sau khi da hop nhat bang.
+        """
+        if isinstance(du_lieu_khac, str):
             df_khac = pd.read_csv(du_lieu_khac)
-        else :
+        else:
             df_khac = du_lieu_khac.copy()
 
-        # Chuẩn hóa cột khóa ở CẢ HAI BẢNG trước khi nối
+        # Chuan hoa cot khoa o CA HAI BANG truoc khi noi
         self.df[cot_chung] = (
             self.df[cot_chung]
             .astype(str)
@@ -82,30 +159,22 @@ class BoLamSach :
             .str.replace(r"\s+", " ", regex=True)
         )
 
-        # Nối 2 bảng
-        self.df = pd.merge(self.df, df_khac, on = cot_chung, how = kieu_noi)
+        # Noi 2 bang
+        self.df = pd.merge(self.df, df_khac, on=cot_chung, how=kieu_noi)
         return self
 
-    @property 
-    def so_dong_sach(self) :
-        """Số lượng dòng sau khi làm sạch."""
+    @property
+    def so_dong_sach(self) -> int:
+        """So luong dong sau khi lam sach."""
         return len(self.df)
 
     @property
-    def ti_le_loai_bo(self) :
-        """Tỷ lệ loại bỏ = (số lượng dòng ban đầu - số lượng dòng sau khi làm sạch) / số lượng dòng ban đầu."""
-        return round(((self.so_luong_ban_dau - self.so_dong_sach) / self.so_luong_ban_dau) * 100, 2)
-
-
-# === Phan cai dat quy trinh va 2 ham cong khai (duy-thanh) ===
-import logging  # noqa: E402
-from pathlib import Path  # noqa: E402
-
-import yaml  # noqa: E402
-
-_LOGGER = logging.getLogger(__name__)
-_CAU_HINH_PATH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
-_TU_KHOA_NGAY_MAC_DINH = ("_timestamp", "_date", "ngay")
+    def ti_le_loai_bo(self) -> float:
+        """Ty le loai bo (%) so voi so luong dong ban dau."""
+        return round(
+            ((self.so_luong_ban_dau - self.so_dong_sach) / self.so_luong_ban_dau) * 100,
+            2,
+        )
 
 
 class QuyTrinhLamSach(BoLamSach):
@@ -116,6 +185,15 @@ class QuyTrinhLamSach(BoLamSach):
         du_lieu: pd.DataFrame | str,
         cau_hinh: dict[str, object] | None = None,
     ) -> None:
+        """Khoi tao quy trinh lam sach tu DataFrame va cau hinh YAML.
+
+        Tham so:
+            du_lieu: DataFrame hoac duong dan tep CSV dau vao.
+            cau_hinh: tu dien cau hinh lam sach (neu None thi doc tu cau_hinh.yaml).
+
+        Ngoai le:
+            LoiDuLieu: khi bang rong, thieu cot bat buoc hoac co cot toan NaN.
+        """
         cfg = cau_hinh if cau_hinh is not None else self._doc_cau_hinh()
         cot_bat_buoc = cfg.get("cot_bat_buoc")
         super().__init__(du_lieu, cot_bat_buoc=cot_bat_buoc)
