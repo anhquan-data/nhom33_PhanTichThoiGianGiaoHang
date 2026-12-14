@@ -11,13 +11,13 @@ DUONG_DAN_SRC = GOC_DU_AN / "src"
 if str(DUONG_DAN_SRC) not in sys.path:
     sys.path.insert(0, str(DUONG_DAN_SRC))
 
-from nhom33_phan_tich_thoi_gian_giao_hang import (
+from nhom33_phan_tich_thoi_gian_giao_hang import (   # noqa: E402
     lam_sach,
     nap_du_lieu,
     ve_bieu_do,
 )
-from nhom33_phan_tich_thoi_gian_giao_hang.bieu_do import VeBieuDo
-from nhom33_phan_tich_thoi_gian_giao_hang.lop_co_so import (
+from nhom33_phan_tich_thoi_gian_giao_hang.bieu_do import VeBieuDo    # noqa: E402
+from nhom33_phan_tich_thoi_gian_giao_hang.lop_co_so import (     # noqa: E402
     BangRongError,
     DuLieuError,
     ThieuCotError,
