@@ -143,6 +143,18 @@ def phan_tich_tham_so() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _doc_tom_tat_cu(duong_dan: Path) -> dict[str, object]:
+    """Doc noi dung tom_tat.json cu (neu ton tai va hop le) de giu lai ket qua truoc do."""
+    if not duong_dan.exists():
+        return {}
+    try:
+        with open(duong_dan, encoding="utf-8") as tep:
+            du_lieu = json.load(tep)
+        return du_lieu if isinstance(du_lieu, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def main() -> None:
     """Dieu phoi thuc thi quy trinh theo tham so dong lenh --giai-doan.
 
@@ -157,7 +169,12 @@ def main() -> None:
     gd = args.giai_doan
     logging.info("Bat dau chay chuong trinh voi che do: --giai-doan %s", gd)
 
-    tom_tat: dict[str, object] = {}
+    tom_tat_path = KET_QUA_DIR / "tom_tat.json"
+    # Khi chay le tung giai doan, giu lai ket qua cac giai doan truoc trong tom_tat.json
+    tom_tat: dict[str, object] = (
+        {} if gd == "tat-ca" else _doc_tom_tat_cu(tom_tat_path)
+    )
+    co_cap_nhat = False
     df_sach: pd.DataFrame | None = None
 
     if gd in ("nap", "tat-ca"):
@@ -168,19 +185,21 @@ def main() -> None:
         tom_tat["so_dong_sach"] = len(df_sach)
         tom_tat["so_cot"] = len(df_sach.columns)
         tom_tat["lam_sach"] = tk
+        co_cap_nhat = True
 
     if gd in ("phan-tich", "tat-ca"):
         if df_sach is None:  # Nếu chạy lẻ --giai-doan phan-tich thì đọc lại dữ liệu từ file CSV tạm
             df_sach = pd.read_csv(DU_LIEU_SACH_CSV)
         tom_tat["phan_tich"] = buoc_phan_tich(df_sach)
+        co_cap_nhat = True
 
     if gd in ("bieu-do", "tat-ca"):
         if df_sach is None:  # Nếu chạy lẻ --giai-doan bieu-do thì đọc lại dữ liệu từ file CSV tạm
             df_sach = pd.read_csv(DU_LIEU_SACH_CSV)
         tom_tat["bieu_do"] = buoc_bieu_do(df_sach)
+        co_cap_nhat = True
 
-    if tom_tat:
-        tom_tat_path = KET_QUA_DIR / "tom_tat.json"
+    if co_cap_nhat:
         with open(tom_tat_path, "w", encoding="utf-8") as f:
             # ensure_ascii=False: giữ nguyên tiếng Việt có dấu; indent=2: thụt lề dễ đọc
             json.dump(tom_tat, f, ensure_ascii=False, indent=2, default=str)
