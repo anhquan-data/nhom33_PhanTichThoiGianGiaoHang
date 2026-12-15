@@ -14,20 +14,23 @@ SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))  # Ưu tiên tìm module của nhóm trong src/ ở vị trí đầu tiên (0)
 
-from nhom33_phan_tich_thoi_gian_giao_hang.bieu_do import ve_bieu_do  # noqa: E402 (bỏ qua cảnh báo import dưới sys.path)
-from nhom33_phan_tich_thoi_gian_giao_hang.cau_hinh import doc_cau_hinh  # noqa: E402
-from nhom33_phan_tich_thoi_gian_giao_hang.lam_sach import (  # noqa: E402
+from nhom33_phan_tich_thoi_gian_giao_hang.bieu_do import ve_bieu_do
+from nhom33_phan_tich_thoi_gian_giao_hang.cau_hinh import doc_cau_hinh
+from nhom33_phan_tich_thoi_gian_giao_hang.lam_sach import (
     lam_sach,
     thong_ke_lam_sach,
 )
-from nhom33_phan_tich_thoi_gian_giao_hang.nap import (  # noqa: E402
+from nhom33_phan_tich_thoi_gian_giao_hang.nap import (
     BoHopNhatOlist,
     tai_du_lieu_neu_thieu,
 )
-from nhom33_phan_tich_thoi_gian_giao_hang.phan_tich import (  # noqa: E402
+from nhom33_phan_tich_thoi_gian_giao_hang.phan_tich import (
     tong_hop,
     tra_loi_cau_hoi,
 )
+
+logger = logging.getLogger(__name__)
+
 
 def _lay_duong_dan_xuat_ban(cfg: dict[str, object]) -> dict[str, Path]:
     """Doc cac duong dan dau ra tu muc xuat_ban trong cau_hinh.yaml."""
@@ -69,7 +72,7 @@ def thiet_lap_logging(tep_nhat_ky: Path) -> None:
 
 def buoc_nap(cfg: dict[str, object]) -> None:
     """Giai đoạn 1: Tải dữ liệu thô vào data/raw/ (tự bỏ qua nếu đã có sẵn)."""
-    logging.info("=== GIAI DOAN 1: NAP DU LIEU ===")
+    logger.info("=== GIAI DOAN 1: NAP DU LIEU ===")
     tai_du_lieu_neu_thieu(cfg=cfg)
 
 
@@ -78,7 +81,7 @@ def buoc_lam_sach(
     tep_du_lieu_sach: Path,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
     """Giai đoạn 2: Hợp nhất 3 bảng Olist và làm sạch dữ liệu."""
-    logging.info("=== GIAI DOAN 2: HOP NHAT & LAM SACH DU LIEU ===")
+    logger.info("=== GIAI DOAN 2: HOP NHAT & LAM SACH DU LIEU ===")
     nap_cfg = cfg["nap_du_lieu"]
     raw_dir = ROOT_DIR / str(nap_cfg["thu_muc_raw"])  # type: ignore[index]
 
@@ -92,12 +95,12 @@ def buoc_lam_sach(
     # Lưu bảng sạch ra đường dẫn quy định trong cau_hinh.yaml (mục xuat_ban)
     tep_du_lieu_sach.parent.mkdir(parents=True, exist_ok=True)
     df_sach.to_csv(tep_du_lieu_sach, index=False)
-    logging.info(
+    logger.info(
         "Da luu du lieu sach tai: %s",
         tep_du_lieu_sach.relative_to(ROOT_DIR).as_posix(),
     )
 
-    logging.info("Thong ke lam sach: %s", tk_lam_sach)
+    logger.info("Thong ke lam sach: %s", tk_lam_sach)
     return df_sach, tk_lam_sach
 
 
@@ -108,10 +111,12 @@ def _chuan_hoa_json(du_lieu: object) -> object:
     if isinstance(du_lieu, pd.Series):
         return du_lieu.to_dict()
     if isinstance(du_lieu, dict):
-        return {str(k): _chuan_hoa_json(v) for k, v in du_lieu.items()}  # Ép khóa thành chuỗi & đệ quy làm sạch giá trị
+        # Ép khóa thành chuỗi và đệ quy làm sạch giá trị
+        return {str(k): _chuan_hoa_json(v) for k, v in du_lieu.items()}
     if isinstance(du_lieu, (list, tuple)):
         return [_chuan_hoa_json(v) for v in du_lieu]
-    if hasattr(du_lieu, "item"):  # Rút trích số int/float thuần túy của Python từ kiểu số NumPy (np.int64, np.float64)
+    if hasattr(du_lieu, "item"):
+        # Rút trích số int/float thuần túy từ kiểu NumPy (np.int64, np.float64)
         return du_lieu.item()
     return du_lieu
 
@@ -121,7 +126,7 @@ def buoc_phan_tich(
     thu_muc_bang: Path,
 ) -> dict[str, object]:
     """Giai đoạn 3: Tính toán thống kê, xuất bảng CSV và trả lời câu hỏi nghiên cứu."""
-    logging.info("=== GIAI DOAN 3: PHAN TICH DU LIEU ===")
+    logger.info("=== GIAI DOAN 3: PHAN TICH DU LIEU ===")
 
     kq_tong_hop_danh_muc = tong_hop(df_sach, theo=["product_category_name"])
     kq_tong_hop_quy = tong_hop(df_sach, theo=["quy_mua"])
@@ -138,7 +143,7 @@ def buoc_phan_tich(
         tep_bang_quy.relative_to(ROOT_DIR).as_posix(),
     ]
     for duong_dan in ds_bang:
-        logging.info("Da xuat bang tong hop: %s", duong_dan)
+        logger.info("Da xuat bang tong hop: %s", duong_dan)
 
     return {
         "bang_csv": ds_bang,
@@ -150,14 +155,14 @@ def buoc_phan_tich(
 
 def buoc_bieu_do(df_sach: pd.DataFrame, thu_muc_hinh: Path) -> list[str]:
     """Giai đoạn 4: Xuất các biểu đồ trực quan hóa (.png >= 150 dpi)."""
-    logging.info("=== GIAI DOAN 4: VE BIEU DO ===")
+    logger.info("=== GIAI DOAN 4: VE BIEU DO ===")
     thu_muc_hinh.mkdir(parents=True, exist_ok=True)
     cac_anh = ve_bieu_do(df_sach, thu_muc_ra=thu_muc_hinh)
 
     # relative_to(ROOT_DIR): cắt bỏ đường dẫn ổ đĩa cá nhân; as_posix(): chuẩn hóa dấu gạch chéo '/'
     ds_duong_dan = [p.relative_to(ROOT_DIR).as_posix() for p in cac_anh]
     for p in ds_duong_dan:
-        logging.info("Da xuat bieu do: %s", p)
+        logger.info("Da xuat bieu do: %s", p)
     return ds_duong_dan
 
 
@@ -176,7 +181,8 @@ def phan_tich_tham_so() -> argparse.Namespace:
     parser.add_argument(
         "--giai-doan",
         default="tat-ca",  # Mặc định chạy trọn gói nếu không truyền cờ
-        choices=["nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca"],  # Chỉ cho phép 5 giá trị hợp lệ
+        # Chỉ cho phép 5 chế độ giai đoạn hợp lệ
+        choices=["nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca"],
         help="Chon giai doan chay (mac dinh: tat-ca)",
     )
     return parser.parse_args()
@@ -201,7 +207,7 @@ def _doc_du_lieu_sach(tep_du_lieu_sach: Path) -> pd.DataFrame:
             f"Khong tim thay tep du lieu sach tai '{tep_du_lieu_sach}'. "
             "Hay chay 'python chay.py --giai-doan lam-sach' (hoac 'tat-ca') truoc."
         )
-        logging.error(thong_bao)
+        logger.error(thong_bao)
         raise FileNotFoundError(thong_bao)
     return pd.read_csv(tep_du_lieu_sach)
 
@@ -220,7 +226,7 @@ def main() -> None:
     duong_dan = _lay_duong_dan_xuat_ban(cfg)
     thiet_lap_logging(duong_dan["tep_nhat_ky"])
     gd = args.giai_doan
-    logging.info("Bat dau chay chuong trinh voi che do: --giai-doan %s", gd)
+    logger.info("Bat dau chay chuong trinh voi che do: --giai-doan %s", gd)
 
     tom_tat_path = duong_dan["tep_tom_tat"]
     # Khi chay le tung giai doan, giu lai ket qua cac giai doan truoc trong tom_tat.json
@@ -256,9 +262,9 @@ def main() -> None:
         tom_tat_path.parent.mkdir(parents=True, exist_ok=True)
         with open(tom_tat_path, "w", encoding="utf-8") as f:
             json.dump(tom_tat, f, ensure_ascii=False, indent=2, default=str)
-        logging.info("Da xuat bao cao tom tat tai: %s", tom_tat_path)
+        logger.info("Da xuat bao cao tom tat tai: %s", tom_tat_path)
 
-    logging.info("HOAN TAT CHUONG TRINH!")
+    logger.info("HOAN TAT CHUONG TRINH!")
 
 
 if __name__ == "__main__":
