@@ -1,0 +1,169 @@
+# Phan tich Thoi gian Giao hang va Phi van chuyen tren Du lieu Thuong mai Dien tu Olist (Nhom 33)
+
+## Cau hoi phan tich
+
+Trong tap don hang thuong mai dien tu Olist (giai doan 2016–2018), **thoi gian giao hang thuc te** (trung binh, trung vi, phan vi P90) va **ty le giao tre so voi du kien** phan bo nhu the nao giua **73 nhom danh muc san pham** va qua **cac quy**, dong thoi **phi van chuyen (`freight_value`)** co moi tuong quan ra sao voi thoi gian giao hang?
+
+## Nguon du lieu
+
+Bo du lieu cong khai **Brazilian E-Commerce Public Dataset by Olist** tren Kaggle (`olistbr/brazilian-ecommerce`), giay phep **CC BY-NC-SA 4.0** (cho phep su dung cho muc dich hoc tap va nghien cuu; du lieu da duoc an danh hoan toan, khong chua thong tin dinh danh ca nhan PII).
+
+Chuong trinh hop nhat **3 nguon CSV doc lap** (tong dung luong `33.83 MB`):
+
+| Tep du lieu (`data/raw/`) | So dong | So cot | Dung luong | Khoa lien ket | Vai tro |
+| :--- | ---: | ---: | ---: | :--- | :--- |
+| `olist_orders_dataset.csv` | 99.441 | 8 | 16,84 MB | `order_id` | Trang thai don hang va cac moc thoi gian dat/duyet/giao nhan |
+| `olist_order_items_dataset.csv` | 112.650 | 7 | 14,72 MB | `order_id`, `product_id` | Chi tiet tung mat hang trong don, gia ban (`price`) va phi ship (`freight_value`) |
+| `olist_products_dataset.csv` | 32.951 | 9 | 2,27 MB | `product_id` | Danh muc san pham (`product_category_name`) va kich thuoc/trong luong vat ly |
+
+* Sau khi hop nhat 3 bang theo `order_id` va `product_id`: **`112.650` dong × `22` cot** (doi chieu phat hien `775` don hang trong bang don khong co dong mat hang tuong ung).
+* Sau khi lam sach: **`108.643` dong × `22` cot** (mo ta chi tiet tung cot trong [tai_lieu/tu_dien_du_lieu.md](tai_lieu/tu_dien_du_lieu.md)).
+
+## Cach chay
+
+### 1. Chuan bi du lieu tho (`data/raw/`)
+
+
+Khi chay `python chay.py --giai-doan nap` (hoac `tat-ca`), chuong trinh tu dong tai 3 tep tu `olistbr/brazilian-ecommerce` ve `data/raw/` neu chua co; cac lan chay sau doc truc tiep tu bo dem ngoai tuyen trong `data/raw/`.
+
+### 2. Tao moi truong ao va cai dat thu vien
+
+Tren **Windows (PowerShell)**:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Tren **macOS / Linux**:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Chay toan bo quy trinh va kiem thu
+
+```bash
+# Chay toan bo 4 giai doan (mac dinh --giai-doan tat-ca)
+python chay.py --giai-doan tat-ca
+
+# Hoac chay rieng tung giai doan
+python chay.py --giai-doan nap
+python chay.py --giai-doan lam-sach
+python chay.py --giai-doan phan-tich
+python chay.py --giai-doan bieu-do
+
+# Chay bo kiem thu tu dong (khong can mang, khong can data/raw/)
+pytest -q
+```
+
+Toan bo ket qua (bieu do PNG, bang CSV, `tom_tat.json`, `nhat_ky.log`) duoc sinh tu dong trong `ket_qua/` va du lieu sach trong `data/processed/`.
+
+## Cau truc thu muc
+
+```text
+nhom33_PhanTichThoiGianGiaoHang/
+|-- README.md                           
+|-- PHAN_CONG.md                        
+|-- requirements.txt                    
+|-- cau_hinh.yaml                       
+|-- chay.py                             
+|-- .gitignore                          
+|-- data/
+|   |-- raw/                            
+|   `-- processed/                      
+|-- src/
+|   `-- nhom33_phan_tich_thoi_gian_giao_hang/
+|       |-- __init__.py                 
+|       |-- cau_hinh.py                 
+|       |-- lop_co_so.py                
+|       |-- nap.py                      
+|       |-- lam_sach.py                 
+|       |-- phan_tich.py                
+|       `-- bieu_do.py                  
+|-- tests/
+|   |-- du_lieu_mau/                    
+|   |-- test_nap.py                     
+|   |-- test_lam_sach.py                
+|   |-- test_phan_tich.py              
+|   `-- test_bieu_do.py                 
+|-- ket_qua/
+|   |-- hinh/                           
+|   |-- bang/                           
+|   |-- tom_tat.json                    
+|   `-- nhat_ky.log                     
+`-- tai_lieu/
+    |-- tu_dien_du_lieu.md              
+    |-- BAO_CAO.pdf                     
+    `-- SLIDE.pdf                       
+```
+
+## Danh sach lop
+
+| Ten lop | Tep chua | Trach nhiem |
+| :--- | :--- | :--- |
+| `LopNapCoSo` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Dinh nghia lop truu tuong (`ABC`) quy dinh giao dien doc du lieu va kiem tra rang buoc dau vao chung cho moi bo nap. |
+| `NapCsv` | `src/nhom33_phan_tich_thoi_gian_giao_hang/nap.py` | Ke thua `LopNapCoSo` de doc va kiem tra du lieu tu tep CSV phang. |
+| `NapJson` | `src/nhom33_phan_tich_thoi_gian_giao_hang/nap.py` | Ke thua `LopNapCoSo` de doc va kiem tra du lieu tu tep JSON. |
+| `BoHopNhatOlist` | `src/nhom33_phan_tich_thoi_gian_giao_hang/nap.py` | Chua ba bo nap (`NapCsv`) va hop nhat ba bang Olist theo khoa `order_id` va `product_id` kem doi chieu khoa khong khop. |
+| `TrinhDieuPhoiNap` | `src/nhom33_phan_tich_thoi_gian_giao_hang/nap.py` | Lua chon bo nap phu hop (`NapCsv`, `NapJson` hoac `BoHopNhatOlist`) dua tren duong dan tep hoac thu muc dau vao. |
+| `BoLamSach` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Cung cap cac thao tac lam sach co ban (loc trung, xu ly thieu, ep kieu ngay, chuan hoa chuoi, noi bang) va thuoc tinh thong ke. |
+| `QuyTrinhLamSach` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Ke thua `BoLamSach` de dieu phoi quy trinh lam sach theo `cau_hinh.yaml` va thong ke 4 loai khuyet tat. |
+| `BoPhanTich` | `src/nhom33_phan_tich_thoi_gian_giao_hang/phan_tich.py` | Tinh cac bien thoi gian giao hang vector hoa bang NumPy, tong hop thong ke theo nhom va tra loi cac cau hoi nghien cuu. |
+| `VeBieuDo` | `src/nhom33_phan_tich_thoi_gian_giao_hang/bieu_do.py` | Nhan doi tuong `BoPhanTich` (quan he chua) va xuat 3 bieu do PNG do phan giai cao (>= 150 dpi) vao thu muc dich. |
+| `DuLieuError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Dinh nghia lop ngoai le goc cho cac loi du lieu va cau hinh trong toan du an. |
+| `CauHinhError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi tep `cau_hinh.yaml` thieu hoac sai cau truc. |
+| `KhongTimThayTepError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi duong dan tep hoac thu muc du lieu dau vao khong ton tai. |
+| `BangRongError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi bang du lieu dau vao khong co dong nao. |
+| `ThieuCotError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi bang thieu mot hoac nhieu cot bat buoc theo cau hinh. |
+| `CotToanThieuError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi mot cot bat buoc chi chua toan gia tri thieu (`NaN`). |
+| `LoiDuLieu` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Phat ngoai le rieng cho khau lam sach khi du lieu vi pham quy tac (rong, thieu cot, cot toan `NaN`, sai kieu). |
+
+## Quyet dinh lam sach du lieu
+
+Tren bo du lieu hop nhat `112.650` dong, khau lam sach giu lai **`108.643` dong** (loai **`4.007` dong**, chiem **`3,56%`**) voi ket qua dem khuyet tat trong `ket_qua/tom_tat.json` (`gia_tri_thieu = 10.147`, `ban_ghi_trung = 0`, `kieu_sai = 0`, `danh_muc_chuan_hoa = 0`):
+
+| Khuyet tat gap phai | Cach xu ly | Ly do chon cach do |
+| :--- | :--- | :--- |
+| **Gia tri thieu (`NaN`)** — phat hien `10.147` o thieu (chu yeu o `order_delivered_customer_date`, `order_delivered_carrier_date`, `product_category_name` va kich thuoc san pham) | Loai bo cac dong chua gia tri thieu bang `dropna()` (mac dinh trong `cau_hinh.yaml`), loai `4.007` dong (`3,56%`). | Neu dien bu ngay giao hang bang gia tri trung binh hoac trung vi se lam sai lech truc tiep thoi gian giao hang thuc te va ty le giao tre; viec loai bo chi mat `3,56%` ban ghi nen bao toan du do tin cay thong ke. |
+| **Khoa khong khop khi hop nhat** — `775` don hang trong bang `orders` khong co dong mat hang trong `order_items` | Ghi nhan so luong khoa lech vao `nhat_ky.log` va su dung `inner join` qua `BoHopNhatOlist` khi ghep 3 bang. | Neu dung `left join` thi `775` don hang khong co `product_id`, `freight_value` va danh muc san pham se tao ra toan `NaN` o cac bien phan tich chinh va van phai loai bo o buoc sau. |
+| **Ban ghi trung lap** — kiem tra toan bo `112.650` dong (du lieu goc Olist co `0` dong trung hoan toan; da kiem chung bang ca test cay trung lap) | Ap dung `drop_duplicates()` truoc khi xu ly thieu va ep kieu trong `QuyTrinhLamSach`. | Neu bo qua buoc loc trung khi nap them du lieu ky sau, mot don hang bi lap se bi dem hai lan, lam lech so don, phi ship trung binh va ty le giao tre. |
+| **Kieu du lieu thoi gian / so sai dinh dang** — cac cot moc thoi gian doc tu CSV ban dau o dang chuoi (du lieu goc co `0` gia tri loi dinh dang; da kiem chung bang ca test sai dinh dang) | Tu dong nhan dien cot ngay qua `tu_khoa_cot_ngay` (`_timestamp`, `_date`, `ngay`) trong `cau_hinh.yaml`, ep kieu bang `pd.to_datetime(..., errors="coerce")` va loai bo `NaT`. | Neu de chuoi hoac dung `errors="raise"` thi khong tinh duoc hieu thoi gian theo ngay va chuong trinh se dung dot ngot khi gap du lieu moi co chuoi ngay loi. |
+| **Danh muc va chuoi chua chuan hoa** — khoang trang thua, chu hoa/thuong khong dong nhat (du lieu goc da viet thuong sach `0` o; da kiem chung bang ca test cay loi chuoi) | Cat khoang trang 2 dau, chuyen chu thuong, gom khoang trang thua bang `regex=True` va ho tro `tu_dien_thay_the` trong `cau_hinh.yaml`. | Neu khong chuan hoa truoc khi gom nhom `groupby`, cung mot danh muc viet hoa/thuong khac nhau (vi du `"Delivered"` va `"delivered"`) se bi tach thanh nhieu nhom sai lech. |
+
+## Ket qua chinh
+
+Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi chay `python chay.py --giai-doan tat-ca`:
+
+* **Quy mo phan tich:** **`108.643`** dong mat hang hop le thuoc **`73`** nhom danh muc san pham (tu `112.650` dong tho sau hop nhat, loai `4.007` dong thieu).
+* **Thoi gian giao hang thuc te:**
+  * Trung binh: **`12,47` ngay**
+  * Trung vi (Median): **`10,18` ngay**
+  * Phan vi 90 (P90): **`22,91` ngay** *(90% don hang duoc giao trong vong 22,91 ngay; phan bo lech phai do mot so don keo dai)*
+* **Ty le giao tre so voi du kien:** **`7,89%`** tong so dong mat hang; quy co ty le giao tre cao nhat la **`2016Q3`**.
+* **Phi van chuyen va tuong quan voi thoi gian giao:**
+  * Phi van chuyen trung binh: **`19,98` BRL**
+  * He so tuong quan Pearson giua phi van chuyen va thoi gian giao hang: **`0,215`** *(tuong quan duong muc yeu — phi ship cao hon co xu huong giao lau hon do hang cong kenh hoac khoang cach xa, nhung khong phai yeu to quyet dinh duy nhat)*.
+* **So sanh theo danh muc san pham:**
+  * Danh muc co nhieu don nhat: **`cama_mesa_banho`** (thoi gian giao trung binh **`12,81` ngay**).
+  * Danh muc giao cham nhat: **`moveis_escritorio`**.
+  * Danh muc co phi van chuyen trung binh cao nhat: **`pcs`**.
+* **Cac san pham dau ra duoc tao tu dong:**
+  * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`.
+  * Bang tong hop (`ket_qua/bang/`): `tong_hop_theo_danh_muc.csv`, `tong_hop_theo_quy.csv`.
+  * Kiem thu tu dong: **`25/25`** ca kiem thu `pytest` dat (`100%` passed) va **`0`** loi `ruff`.
+
+## Moi truong
+
+* **Phien ban Python:** `Python 3.12.9`
+* **Thu vien chinh (ghim phien ban trong `requirements.txt`):**
+  * `pandas==3.1.2`
+  * `numpy==2.5.5`
+  * `matplotlib==3.11.2`
+  * `PyYAML==6.0.4`
+  * `kagglehub==1.0.3`
+  * `pytest==9.2.0`
+  * `ruff==0.17.6`
