@@ -6,14 +6,24 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from .lop_co_so import (
+    BangRongError,
+    CotToanThieuError,
+    DuLieuError,
+    ThieuCotError,
+)
+
 _LOGGER = logging.getLogger(__name__)
 _CAU_HINH_PATH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
 _TU_KHOA_NGAY_MAC_DINH = ("_timestamp", "_date", "ngay")
 
 
+<<<<<<< HEAD
 class LoiDuLieu(Exception):
     """Ngoai le khi du lieu dau vao vi pham quy tac (rong, thieu cot, toan NaN...)."""
 
+=======
+>>>>>>> qhao
 
 class BoLamSach:
     """Lop chiu trach nhiem lam sach, chuan hoa va hop nhat du lieu."""
@@ -30,7 +40,10 @@ class BoLamSach:
             cot_bat_buoc: danh sach ten cot bat buoc phai co va khong toan NaN.
 
         Ngoai le:
-            LoiDuLieu: khi bang rong, thieu cot bat buoc hoac cot toan NaN.
+            BangRongError : khi bang rong
+            ThieuCotError : khi thieu cot bat buoc
+            CotToanThieuError : khi cot toan NaN
+
         """
         # 1. Kiem tra kieu du lieu cua doi so dau vao co phai la duong dan hay khong
         if isinstance(du_lieu, str):
@@ -40,15 +53,15 @@ class BoLamSach:
 
         # 2. Kiem tra xem DataFrame co rong hay khong
         if df.empty:
-            raise LoiDuLieu("Bảng dữ liệu rỗng!")
+            raise BangRongError("Bảng dữ liệu rỗng!")
 
         # 3. Kiem tra xem DataFrame co thieu cot bat buoc hay khong
         if cot_bat_buoc:
             for col in cot_bat_buoc:
                 if col not in df.columns:
-                    raise LoiDuLieu(f"Bảng dữ liệu thiếu cột bắt buộc: {col}")
+                    raise ThieuCotError(f"Bảng dữ liệu thiếu cột bắt buộc: {col}")
                 if df[col].isna().all():
-                    raise LoiDuLieu(f"Cột bắt buộc '{col}' toàn giá trị NaN!")
+                    raise CotToanThieuError(f"Cột bắt buộc '{col}' toàn giá trị NaN!")
 
         self.so_luong_ban_dau = len(df)
         self.df = df
@@ -190,7 +203,9 @@ class QuyTrinhLamSach(BoLamSach):
             cau_hinh: tu dien cau hinh lam sach (neu None thi doc tu cau_hinh.yaml).
 
         Ngoai le:
-            LoiDuLieu: khi bang rong, thieu cot bat buoc hoac co cot toan NaN.
+            BangRongError : khi bang rong
+            ThieuCotError : khi thieu cot bat buoc
+            CotToanThieuError : khi cot toan NaN
         """
         cfg = cau_hinh if cau_hinh is not None else self._doc_cau_hinh()
         cot_bat_buoc = cfg.get("cot_bat_buoc")
@@ -198,7 +213,7 @@ class QuyTrinhLamSach(BoLamSach):
 
         for col in self.df.columns:
             if self.df[col].isna().all():
-                raise LoiDuLieu(f"Cot '{col}' toan gia tri thieu (NaN)!")
+                raise CotToanThieuError(f"Cot '{col}' toan gia tri thieu (NaN)!")
 
         self._tu_khoa_ngay = tuple(
             cfg.get("tu_khoa_cot_ngay") or _TU_KHOA_NGAY_MAC_DINH
@@ -257,7 +272,9 @@ class QuyTrinhLamSach(BoLamSach):
             DataFrame da duoc lam sach, chi so danh lai tu 0.
 
         Ngoai le:
-            LoiDuLieu: khi du lieu vi pham rang buoc cua BoLamSach.
+            BangRongError : khi bang rong
+            ThieuCotError : khi thieu cot bat buoc
+            CotToanThieuError : khi cot toan NaN
         """
         _LOGGER.info("Bat dau lam sach: %d dong vao", self.so_luong_ban_dau)
 
@@ -311,10 +328,10 @@ class QuyTrinhLamSach(BoLamSach):
             kieu_sai, danh_muc_chuan_hoa.
 
         Ngoai le:
-            LoiDuLieu: khi truoc hoac sau khong phai pandas DataFrame.
+            DuLieuError : khi truoc hoac sau khong phai pandas DataFrame.
         """
         if not isinstance(truoc, pd.DataFrame) or not isinstance(sau, pd.DataFrame):
-            raise LoiDuLieu("Dau vao thong_ke phai la pandas DataFrame!")
+            raise DuLieuError("Dau vao thong_ke phai la pandas DataFrame!")
 
         thieu_truoc = int(truoc.isna().sum().sum())
         thieu_sau = int(sau.isna().sum().sum())
@@ -357,17 +374,23 @@ class QuyTrinhLamSach(BoLamSach):
         }
 
 
-def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+def lam_sach(
+    df: pd.DataFrame,
+    cau_hinh: dict[str, object] | None = None,
+) -> pd.DataFrame:
     """Lam sach bang du lieu va tra ve DataFrame moi khong sua bang goc.
 
     Tham so:
         df: bang du lieu tho can lam sach.
+        cau_hinh: cau hinh cho viec lam sach.
 
     Tra ve:
         DataFrame da duoc lam sach, chi so danh lai tu 0.
 
     Ngoai le:
-        LoiDuLieu: khi bang rong, thieu cot bat buoc hoac co cot toan NaN.
+        BangRongError : khi bang rong
+        ThieuCotError : khi thieu cot bat buoc
+        CotToanThieuError : khi cot toan NaN
     """
     return QuyTrinhLamSach(df).chay()
 
@@ -384,6 +407,6 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         kieu_sai, danh_muc_chuan_hoa.
 
     Ngoai le:
-        LoiDuLieu: khi truoc hoac sau khong phai pandas DataFrame.
+        DuLieuError : khi truoc hoac sau khong phai pandas DataFrame.
     """
     return QuyTrinhLamSach.thong_ke(truoc, sau)
