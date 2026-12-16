@@ -70,7 +70,6 @@ def thiet_lap_logging(tep_nhat_ky: Path) -> None:
     )
 
 
-<<<<<<< HEAD
 def buoc_nap(cfg: dict[str, object]) -> None:
     """Giai đoạn 1: Tải dữ liệu thô vào data/raw/ (tự bỏ qua nếu đã có sẵn)."""
     logger.info("=== GIAI DOAN 1: NAP DU LIEU ===")
@@ -85,20 +84,6 @@ def buoc_lam_sach(
     logger.info("=== GIAI DOAN 2: HOP NHAT & LAM SACH DU LIEU ===")
     nap_cfg = cfg["nap_du_lieu"]
     raw_dir = ROOT_DIR / str(nap_cfg["thu_muc_raw"])  # type: ignore[index]
-=======
-def buoc_nap(cfg: dict[str, object] | None = None) -> None:
-    """Giai đoạn 1: Tải dữ liệu thô vào data/raw/ (tự bỏ qua nếu đã có sẵn)."""
-    logging.info("=== GIAI DOAN 1: NAP DU LIEU ===")
-    cfg = cfg or doc_cau_hinh()
-    tai_du_lieu_neu_thieu(cfg=cfg)
-
-
-def buoc_lam_sach(cfg: dict[str, object] | None = None) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Giai đoạn 2: Hợp nhất 3 bảng Olist và làm sạch dữ liệu."""
-    logging.info("=== GIAI DOAN 2: HOP NHAT & LAM SACH DU LIEU ===")
-    cfg = cfg or doc_cau_hinh()
-    raw_dir = ROOT_DIR / cfg["nap_du_lieu"]["thu_muc_raw"]
->>>>>>> qhao
 
     # Hợp nhất 3 bảng dữ liệu nguồn bằng BoHopNhatOlist (nối bảng trước rồi mới làm sạch)
     df_gop = BoHopNhatOlist.tu_thu_muc(raw_dir, cfg=cfg).hop_nhat()
@@ -243,14 +228,10 @@ def main() -> None:
         Khong co. Xuat nhat ky va bao cao tom tat theo duong dan trong cau_hinh.yaml.
     """
     args = phan_tich_tham_so()
-<<<<<<< HEAD
     cfg = doc_cau_hinh()
     duong_dan = _lay_duong_dan_xuat_ban(cfg)
     thiet_lap_logging(duong_dan["tep_nhat_ky"])
-=======
-    thiet_lap_logging()
-    cfg = doc_cau_hinh(args.cau_hinh)
->>>>>>> qhao
+
     gd = args.giai_doan
     logger.info("Bat dau chay chuong trinh voi che do: --giai-doan %s", gd)
 
@@ -266,11 +247,9 @@ def main() -> None:
         buoc_nap(cfg)
 
     if gd in ("lam-sach", "tat-ca"):
-<<<<<<< HEAD
+
         df_sach, tk = buoc_lam_sach(cfg, duong_dan["tep_du_lieu_sach"])
-=======
-        df_sach, tk = buoc_lam_sach(cfg)
->>>>>>> qhao
+
         tom_tat["so_dong_sach"] = len(df_sach)
         tom_tat["so_cot"] = len(df_sach.columns)
         tom_tat["lam_sach"] = tk

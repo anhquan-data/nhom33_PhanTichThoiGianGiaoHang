@@ -18,13 +18,6 @@ _CAU_HINH_PATH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
 _TU_KHOA_NGAY_MAC_DINH = ("_timestamp", "_date", "ngay")
 
 
-<<<<<<< HEAD
-class LoiDuLieu(Exception):
-    """Ngoai le khi du lieu dau vao vi pham quy tac (rong, thieu cot, toan NaN...)."""
-
-=======
->>>>>>> qhao
-
 class BoLamSach:
     """Lop chiu trach nhiem lam sach, chuan hoa va hop nhat du lieu."""
 
