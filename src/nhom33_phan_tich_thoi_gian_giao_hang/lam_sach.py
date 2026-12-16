@@ -18,15 +18,7 @@ _CAU_HINH_PATH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
 _TU_KHOA_NGAY_MAC_DINH = ("_timestamp", "_date", "ngay")
 
 
-<<<<<<< Updated upstream
-class LoiDuLieu(Exception):
-    """Ngoai le khi du lieu dau vao vi pham quy tac (rong, thieu cot, toan NaN...)."""
 
-    pass
-
-
-=======
->>>>>>> Stashed changes
 class BoLamSach:
     """Lop chiu trach nhiem lam sach, chuan hoa va hop nhat du lieu."""
 
@@ -376,11 +368,15 @@ class QuyTrinhLamSach(BoLamSach):
         }
 
 
-def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+def lam_sach(
+    df: pd.DataFrame,
+    cau_hinh: dict[str, object] | None = None,
+) -> pd.DataFrame:
     """Lam sach bang du lieu va tra ve DataFrame moi khong sua bang goc.
 
     Tham so:
         df: bang du lieu tho can lam sach.
+        cau_hinh: cau hinh cho viec lam sach.
 
     Tra ve:
         DataFrame da duoc lam sach, chi so danh lai tu 0.
