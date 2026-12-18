@@ -349,11 +349,12 @@ class QuyTrinhLamSach(BoLamSach):
             truoc_la_so = pd.api.types.is_numeric_dtype(cot_truoc)
 
             if sau_la_ngay and not truoc_la_ngay:
-                ep_thu = pd.to_datetime(cot_truoc, errors="coerce")
-                kieu_sai += int((cot_truoc.notna() & ep_thu.isna()).sum())
+                # Cot ngay dang luu bang chuoi/object van la sai kieu du lieu,
+                # ke ca khi cac gia tri co the chuyen doi thanh datetime.
+                kieu_sai += int(cot_truoc.notna().sum())
             elif sau_la_so and not truoc_la_so:
-                ep_thu = pd.to_numeric(cot_truoc, errors="coerce")
-                kieu_sai += int((cot_truoc.notna() & ep_thu.isna()).sum())
+                # Tuong tu, dem cac o co du lieu trong cot da duoc chuyen sang so.
+                kieu_sai += int(cot_truoc.notna().sum())
             elif QuyTrinhLamSach._la_cot_chuoi(cot_sau):
                 hop_le = cot_truoc.dropna().astype(str)
                 chua_chuan = hop_le != hop_le.str.strip().str.lower()
