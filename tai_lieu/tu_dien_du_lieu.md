@@ -84,7 +84,7 @@ Tài liệu này mô tả chi tiết cấu trúc, ý nghĩa, kiểu dữ liệu,
 
 ## 3. Quy tắc kiểm soát chất lượng & Khuyết tật đã xử lý
 
-1. **Ràng buộc cột bắt buộc (`cot_bat_buoc`):** Các cột `order_id`, `order_status`, `order_purchase_timestamp` bắt buộc tồn tại và không được rỗng toàn bộ; vi phạm sẽ kích hoạt ngoại lệ `LoiDuLieu`.
+1. **Ràng buộc cột bắt buộc (`cot_bat_buoc`):** Các cột `order_id`, `order_status`, `order_purchase_timestamp` bắt buộc tồn tại và không được rỗng toàn bộ; vi phạm sẽ kích hoạt ngoại lệ `DuLieuError`.
 2. **Xử lý 4 nhóm khuyết tật dữ liệu:**
    * **Giá trị thiếu (`gia_tri_thieu`):** Loại bỏ các bản ghi thiếu dữ liệu (`dropna()`) trên bảng hợp nhất, giữ lại `108.643` bản ghi đầy đủ thông tin phục vụ phân tích thời gian giao nhận.
    * **Bản ghi trùng (`ban_ghi_trung`):** Loại bỏ các dòng trùng lặp hoàn toàn thông qua `drop_duplicates()`.
