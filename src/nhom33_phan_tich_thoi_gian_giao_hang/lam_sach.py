@@ -385,7 +385,7 @@ def lam_sach(
         ThieuCotError : khi thieu cot bat buoc
         CotToanThieuError : khi cot toan NaN
     """
-    return QuyTrinhLamSach(df).chay()
+    return QuyTrinhLamSach(df, cau_hinh=cau_hinh).chay()
 
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:

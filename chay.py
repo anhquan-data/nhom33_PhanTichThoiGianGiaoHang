@@ -89,7 +89,11 @@ def buoc_lam_sach(
     df_gop = BoHopNhatOlist.tu_thu_muc(raw_dir, cfg=cfg).hop_nhat()
 
     # Làm sạch dữ liệu và tính thống kê 4 loại khuyết tật
-    df_sach = lam_sach(df_gop, cau_hinh=cfg.get("lam_sach") if isinstance(cfg.get("lam_sach"), dict) else None)
+    cfg_lam_sach = cfg.get("lam_sach")
+    df_sach = lam_sach(
+        df_gop,
+        cau_hinh=cfg_lam_sach if isinstance(cfg_lam_sach, dict) else None,
+    )
     tk_lam_sach = thong_ke_lam_sach(df_gop, df_sach)
 
     # Lưu bảng sạch ra đường dẫn quy định trong cau_hinh.yaml (mục xuat_ban)
@@ -228,10 +232,9 @@ def main() -> None:
         Khong co. Xuat nhat ky va bao cao tom tat theo duong dan trong cau_hinh.yaml.
     """
     args = phan_tich_tham_so()
-    cfg = doc_cau_hinh()
+    cfg = doc_cau_hinh(args.cau_hinh)
     duong_dan = _lay_duong_dan_xuat_ban(cfg)
     thiet_lap_logging(duong_dan["tep_nhat_ky"])
-
     gd = args.giai_doan
     logger.info("Bat dau chay chuong trinh voi che do: --giai-doan %s", gd)
 
@@ -247,9 +250,7 @@ def main() -> None:
         buoc_nap(cfg)
 
     if gd in ("lam-sach", "tat-ca"):
-
         df_sach, tk = buoc_lam_sach(cfg, duong_dan["tep_du_lieu_sach"])
-
         tom_tat["so_dong_sach"] = len(df_sach)
         tom_tat["so_cot"] = len(df_sach.columns)
         tom_tat["lam_sach"] = tk

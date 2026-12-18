@@ -16,7 +16,12 @@ from nhom33_phan_tich_thoi_gian_giao_hang import (
     nap_du_lieu,
     thong_ke_lam_sach,
 )
-from nhom33_phan_tich_thoi_gian_giao_hang.lam_sach import LoiDuLieu
+from nhom33_phan_tich_thoi_gian_giao_hang.lop_co_so import (
+    BangRongError,
+    CotToanThieuError,
+    DuLieuError,
+    ThieuCotError,
+)
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
@@ -41,26 +46,26 @@ def _tao_bang_olist_co_khuyet_tat() -> pd.DataFrame:
 
 
 def test_lam_sach_bang_rong() -> None:
-    """Ca bien 1: Bang rong phai nem ngoai le LoiDuLieu."""
+    """Ca bien 1: Bang rong phai nem ngoai le BangRongError."""
     df_rong = _lay_bang_mau_olist().iloc[0:0].copy()
-    with pytest.raises(LoiDuLieu):
+    with pytest.raises(BangRongError):
         lam_sach(df_rong)
 
 
 def test_lam_sach_thieu_cot_bat_buoc() -> None:
-    """Ca bien 2: Bang thieu mot cot bat buoc phai nem LoiDuLieu."""
+    """Ca bien 2: Bang thieu mot cot bat buoc phai nem ThieuCotError."""
     df_thieu_cot = _lay_bang_mau_olist().drop(
         columns=["order_purchase_timestamp"]
     )
-    with pytest.raises(LoiDuLieu):
+    with pytest.raises(ThieuCotError):
         lam_sach(df_thieu_cot)
 
 
 def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
-    """Ca bien 3: Cot toan gia tri thieu (NaN) phai nem LoiDuLieu."""
+    """Ca bien 3: Cot toan gia tri thieu (NaN) phai nem CotToanThieuError."""
     df_toan_nan = _lay_bang_mau_olist()
     df_toan_nan["order_delivered_customer_date"] = None
-    with pytest.raises(LoiDuLieu):
+    with pytest.raises(CotToanThieuError):
         lam_sach(df_toan_nan)
 
 
@@ -113,7 +118,7 @@ def test_thong_ke_lam_sach_bang_da_sach() -> None:
 
 
 def test_thong_ke_lam_sach_dau_vao_sai_kieu() -> None:
-    """Ca bien: dau vao khong phai DataFrame phai nem LoiDuLieu."""
+    """Ca bien: dau vao khong phai DataFrame phai nem DuLieuError."""
     df_hop_le = _lay_bang_mau_olist()
-    with pytest.raises(LoiDuLieu):
+    with pytest.raises(DuLieuError):
         thong_ke_lam_sach(None, df_hop_le)  # type: ignore[arg-type]

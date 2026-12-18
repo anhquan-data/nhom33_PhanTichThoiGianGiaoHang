@@ -120,7 +120,6 @@ nhom33_PhanTichThoiGianGiaoHang/
 | `BangRongError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi bang du lieu dau vao khong co dong nao. |
 | `ThieuCotError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi bang thieu mot hoac nhieu cot bat buoc theo cau hinh. |
 | `CotToanThieuError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi mot cot bat buoc chi chua toan gia tri thieu (`NaN`). |
-| `LoiDuLieu` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Phat ngoai le rieng cho khau lam sach khi du lieu vi pham quy tac (rong, thieu cot, cot toan `NaN`, sai kieu). |
 
 ## Quyet dinh lam sach du lieu
 
