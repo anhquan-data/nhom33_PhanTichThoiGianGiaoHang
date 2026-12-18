@@ -355,7 +355,7 @@ class QuyTrinhLamSach(BoLamSach):
             elif sau_la_so and not truoc_la_so:
                 # Tuong tu, dem cac o co du lieu trong cot da duoc chuyen sang so.
                 kieu_sai += int(cot_truoc.notna().sum())
-            elif QuyTrinhLamSach._la_cot_chuoi(cot_sau):
+            elif col == "product_category_name" and QuyTrinhLamSach._la_cot_chuoi(cot_sau):
                 hop_le = cot_truoc.dropna().astype(str)
                 chua_chuan = hop_le != hop_le.str.strip().str.lower()
                 danh_muc_chuan_hoa += int(chua_chuan.sum())
