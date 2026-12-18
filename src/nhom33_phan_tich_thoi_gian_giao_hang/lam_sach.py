@@ -357,7 +357,12 @@ class QuyTrinhLamSach(BoLamSach):
                 kieu_sai += int(cot_truoc.notna().sum())
             elif col == "product_category_name" and QuyTrinhLamSach._la_cot_chuoi(cot_sau):
                 hop_le = cot_truoc.dropna().astype(str)
-                chua_chuan = hop_le != hop_le.str.strip().str.lower()
+                da_chuan = (
+                    hop_le.str.strip()
+                    .str.lower()
+                    .str.replace(r"\\s+", " ", regex=True)
+                )
+                chua_chuan = hop_le != da_chuan
                 danh_muc_chuan_hoa += int(chua_chuan.sum())
 
         return {
