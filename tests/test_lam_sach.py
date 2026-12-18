@@ -83,6 +83,8 @@ def test_lam_sach_khong_sua_df_goc_va_goi_hai_lan() -> None:
     assert pd.api.types.is_datetime64_any_dtype(
         lan_1["order_purchase_timestamp"]
     )
+    # Cot co hau to _at cung phai duoc nhan dien la moc thoi gian.
+    assert pd.api.types.is_datetime64_any_dtype(lan_1["order_approved_at"])
 
 
 def test_thong_ke_lam_sach_bat_bien() -> None:
