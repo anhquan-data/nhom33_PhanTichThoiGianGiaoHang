@@ -257,9 +257,12 @@ def main() -> None:
         co_cap_nhat = True
 
     if gd in ("phan-tich", "tat-ca"):
-        if df_sach is None:  # Nếu chạy lẻ --giai-doan phan-tich thì đọc lại dữ liệu từ file CSV tạm
-            df_sach = pd.read_csv(DU_LIEU_SACH_CSV)
-        tom_tat["phan_tich"] = buoc_phan_tich(df_sach)
+        if df_sach is None:
+            df_sach = _doc_du_lieu_sach(duong_dan["tep_du_lieu_sach"])
+        kq_phan_tich = buoc_phan_tich(df_sach, duong_dan["thu_muc_bang"])
+        tom_tat["phan_tich"] = kq_phan_tich
+        tom_tat["ket_qua"] = kq_phan_tich["cau_hoi_nghien_cuu"]
+        co_cap_nhat = True
 
     if gd in ("bieu-do", "tat-ca"):
         if df_sach is None:
