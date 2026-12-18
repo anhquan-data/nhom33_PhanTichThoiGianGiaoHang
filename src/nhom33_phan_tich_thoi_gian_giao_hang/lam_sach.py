@@ -215,6 +215,10 @@ class QuyTrinhLamSach(BoLamSach):
         self._cot_chuoi = cfg.get("cot_chuoi")
         self._tu_dien_thay_the = cfg.get("tu_dien_thay_the") or None
         self._mac_dinh_thieu = cfg.get("mac_dinh_thieu")
+        quy_tac_tt = cfg.get("chuan_hoa_trang_thai_da_giao")
+        self._chuan_hoa_trang_thai = (
+            quy_tac_tt if isinstance(quy_tac_tt, dict) else None
+        )
 
     @staticmethod
     def _doc_cau_hinh() -> dict[str, object]:
@@ -254,6 +258,35 @@ class QuyTrinhLamSach(BoLamSach):
         return bool(
             pd.api.types.is_string_dtype(series) or series.dtype == object
         )
+
+    def _chuan_hoa_trang_thai_don(self) -> None:
+        """Chuan hoa trang thai don hang khi da co ngay giao khach hang."""
+        if not self._chuan_hoa_trang_thai:
+            return
+        cot_tt = str(self._chuan_hoa_trang_thai.get("cot_trang_thai", ""))
+        cot_ngay = str(self._chuan_hoa_trang_thai.get("cot_ngay_giao", ""))
+        tt_cu = str(self._chuan_hoa_trang_thai.get("trang_thai_cu", "")).strip().lower()
+        tt_moi = str(self._chuan_hoa_trang_thai.get("trang_thai_moi", "")).strip().lower()
+        if (
+            not cot_tt
+            or not cot_ngay
+            or not tt_cu
+            or not tt_moi
+            or cot_tt not in self.df.columns
+            or cot_ngay not in self.df.columns
+        ):
+            return
+
+        dieu_kien = (self.df[cot_tt] == tt_cu) & self.df[cot_ngay].notna()
+        so_dong_doi = int(dieu_kien.sum())
+        if so_dong_doi > 0:
+            self.df.loc[dieu_kien, cot_tt] = tt_moi
+            _LOGGER.info(
+                "Chuan hoa trang thai '%s' -> '%s' cho %d dong da co ngay giao",
+                tt_cu,
+                tt_moi,
+                so_dong_doi,
+            )
 
     def chay(self) -> pd.DataFrame:
         """Thuc thi day du cac buoc lam sach va ghi nhat ky.
@@ -297,6 +330,7 @@ class QuyTrinhLamSach(BoLamSach):
         for col in ds_cot_chuoi:
             self.chuan_hoa_chuoi(col, tu_dien_thay_the=self._tu_dien_thay_the)
 
+        self._chuan_hoa_trang_thai_don()
         self.xu_ly_trung()
 
         so_bi_loai = self.so_luong_ban_dau - self.so_dong_sach
@@ -368,10 +402,40 @@ class QuyTrinhLamSach(BoLamSach):
                 da_chuan = (
                     hop_le.str.strip()
                     .str.lower()
-                    .str.replace(r"\\s+", " ", regex=True)
+                    .str.replace(r"\s+", " ", regex=True)
                 )
                 chua_chuan = hop_le != da_chuan
                 danh_muc_chuan_hoa += int(chua_chuan.sum())
+
+        cfg_ls = QuyTrinhLamSach._doc_cau_hinh()
+        quy_tac_tt = cfg_ls.get("chuan_hoa_trang_thai_da_giao")
+        if isinstance(quy_tac_tt, dict):
+            cot_tt = str(quy_tac_tt.get("cot_trang_thai", ""))
+            cot_ngay = str(quy_tac_tt.get("cot_ngay_giao", ""))
+            tt_cu = str(quy_tac_tt.get("trang_thai_cu", "")).strip().lower()
+            if (
+                cot_tt
+                and cot_ngay
+                and tt_cu
+                and cot_tt in truoc.columns
+                and cot_ngay in truoc.columns
+                and cot_tt in sau.columns
+                and cot_ngay in sau.columns
+            ):
+                truoc_du = truoc.loc[truoc.notna().all(axis=1)]
+                cu_truoc = int(
+                    (
+                        (truoc_du[cot_tt].astype(str).str.strip().str.lower() == tt_cu)
+                        & pd.to_datetime(truoc_du[cot_ngay], errors="coerce").notna()
+                    ).sum()
+                )
+                cu_sau = int(
+                    (
+                        (sau[cot_tt].astype(str).str.strip().str.lower() == tt_cu)
+                        & pd.to_datetime(sau[cot_ngay], errors="coerce").notna()
+                    ).sum()
+                )
+                danh_muc_chuan_hoa += max(0, cu_truoc - cu_sau)
 
         if chi_tiet_kieu_sai:
             _LOGGER.info(

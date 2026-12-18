@@ -130,3 +130,17 @@ def test_thong_ke_lam_sach_dau_vao_sai_kieu() -> None:
     df_hop_le = _lay_bang_mau_olist()
     with pytest.raises(DuLieuError):
         thong_ke_lam_sach(None, df_hop_le)  # type: ignore[arg-type]
+
+
+def test_lam_sach_chuan_hoa_don_canceled_co_ngay_giao() -> None:
+    """Chuan hoa don co trang thai canceled nhung da co ngay giao khach hang."""
+    df_truoc = _lay_bang_mau_olist().copy(deep=True)
+    df_truoc.loc[0, "order_status"] = "canceled"
+
+    df_sau = lam_sach(df_truoc)
+    assert len(df_sau) == 25
+    assert df_sau.loc[0, "order_status"] == "delivered"
+
+    tk = thong_ke_lam_sach(df_truoc, df_sau)
+    assert tk["danh_muc_chuan_hoa"] == 1
+    assert thong_ke_lam_sach(df_sau, lam_sach(df_sau))["danh_muc_chuan_hoa"] == 0

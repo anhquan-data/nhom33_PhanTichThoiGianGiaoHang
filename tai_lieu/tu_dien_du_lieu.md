@@ -25,7 +25,7 @@ Tài liệu này mô tả chi tiết cấu trúc, ý nghĩa, kiểu dữ liệu,
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 01 | `order_id` | `str` | Mã định danh duy nhất của đơn hàng (cột bắt buộc). | Không có | Chuỗi hex 32 ký tự viết thường, không rỗng (`Not Null`). | Cắt khoảng trắng, viết thường (`lower()`), dùng làm khóa hợp nhất. |
 | 02 | `customer_id` | `str` | Mã định danh khách hàng phát sinh theo từng đơn hàng. | Không có | Chuỗi hex 32 ký tự viết thường, không rỗng. | Cắt khoảng trắng, chuyển chữ thường. |
-| 03 | `order_status` | `str` | Trạng thái xử lý hiện tại của đơn hàng (cột bắt buộc). | Không có | Chuỗi viết thường thuộc tập giá trị sau lọc: `delivered`, `canceled`. | Cắt khoảng trắng, chuyển chữ thường, chuẩn hóa danh mục. |
+| 03 | `order_status` | `str` | Trạng thái xử lý hiện tại của đơn hàng (cột bắt buộc). | Không có | Chuỗi viết thường đồng nhất sau lọc và chuẩn hóa: `delivered` (`7` dòng mang nhãn `canceled` nhưng đã có ngày giao thực tế được chuẩn hóa sang `delivered`). | Cắt khoảng trắng, chuyển chữ thường, áp dụng quy tắc `chuan_hoa_trang_thai_da_giao` từ `cau_hinh.yaml`. |
 | 09 | `order_item_id` | `int64` | Số thứ tự của sản phẩm nằm trong cùng một đơn hàng. | Số thứ tự | Số nguyên dương từ `1` đến `21`. | Giữ nguyên kiểu số nguyên, loại bỏ dòng trùng tổ hợp khóa. |
 | 10 | `product_id` | `str` | Mã định danh duy nhất của sản phẩm (khóa nối sang bảng sản phẩm). | Không có | Chuỗi hex 32 ký tự viết thường, không rỗng. | Cắt khoảng trắng, viết thường, dùng làm khóa nối. |
 | 11 | `seller_id` | `str` | Mã định danh của nhà bán hàng (shop) cung cấp sản phẩm. | Không có | Chuỗi hex 32 ký tự viết thường, không rỗng. | Cắt khoảng trắng, chuyển chữ thường. |

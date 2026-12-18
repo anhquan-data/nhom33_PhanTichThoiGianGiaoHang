@@ -52,6 +52,11 @@ lam_sach:
     - "_at"
     - "ngay"
   tu_dien_thay_the: {}
+  chuan_hoa_trang_thai_da_giao:
+    cot_trang_thai: "order_status"
+    cot_ngay_giao: "order_delivered_customer_date"
+    trang_thai_cu: "canceled"
+    trang_thai_moi: "delivered"
 
 phan_tich:
   cot_bat_buoc:
