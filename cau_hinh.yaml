@@ -49,6 +49,7 @@ lam_sach:
   tu_khoa_cot_ngay:
     - "_timestamp"
     - "_date"
+    - "_at"
     - "ngay"
   tu_dien_thay_the: {}
 
