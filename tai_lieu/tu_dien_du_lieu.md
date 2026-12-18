@@ -37,7 +37,7 @@ Tài liệu này mô tả chi tiết cấu trúc, ý nghĩa, kiểu dữ liệu,
 | STT | Tên cột | Kiểu dữ liệu (Pandas) | Ý nghĩa | Đơn vị | Miền giá trị thực tế & Quy tắc hợp lệ | Xử lý làm sạch |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 04 | `order_purchase_timestamp` | `datetime64[us]` | Thời điểm khách hàng đặt mua đơn hàng trên hệ thống (cột bắt buộc). | Ngày giờ (`YYYY-MM-DD HH:MM:SS`) | Từ `2016-09-15 12:16:38` đến `2018-08-29 15:00:37`, không rỗng (`Not Null`). | Ép kiểu bằng `pd.to_datetime(..., errors="coerce")`, loại bỏ `NaT`. |
-| 05 | `order_approved_at` | `str` | Thời điểm giao dịch thanh toán được phê duyệt. | Chuỗi ngày giờ (`YYYY-MM-DD HH:MM:SS`) | Từ `"2016-09-15 12:16:38"` đến `"2018-08-29 15:10:26"`, không rỗng sau `dropna()`. | Loại bỏ giá trị khuyết (`NaN`), chuẩn hóa chuỗi (`strip`, `lower`). |
+| 05 | `order_approved_at` | `datetime64[us]` | Thời điểm giao dịch thanh toán được phê duyệt. | Ngày giờ (`YYYY-MM-DD HH:MM:SS`) | Từ `2016-09-15 12:16:38` đến `2018-08-29 15:10:26` trong dữ liệu nguồn; dòng có giá trị thiếu/lỗi chuyển đổi bị loại ở bước `dropna()`. | Nhận diện nhờ từ khóa `_at`, ép kiểu bằng `pd.to_datetime(..., errors="coerce")`. |
 | 06 | `order_delivered_carrier_date` | `datetime64[us]` | Thời điểm người bán bàn giao kiện hàng cho đơn vị vận chuyển. | Ngày giờ (`YYYY-MM-DD HH:MM:SS`) | Từ `2016-10-08 10:34:01` đến `2018-09-11 19:48:28`. | Ép kiểu `datetime64[us]`, loại bỏ giá trị khuyết/lỗi (`NaT`). |
 | 07 | `order_delivered_customer_date` | `datetime64[us]` | Thời điểm khách hàng thực tế nhận được hàng. | Ngày giờ (`YYYY-MM-DD HH:MM:SS`) | Từ `2016-10-11 13:46:32` đến `2018-10-17 13:22:46`. | Ép kiểu `datetime64[us]`, loại bỏ giá trị khuyết/lỗi (`NaT`). |
 | 08 | `order_estimated_delivery_date` | `datetime64[us]` | Ngày giao hàng dự kiến cam kết với khách hàng lúc đặt đơn. | Ngày giờ (`YYYY-MM-DD HH:MM:SS`) | Từ `2016-10-04 00:00:00` đến `2018-10-25 00:00:00`. | Ép kiểu `datetime64[us]`. |
@@ -89,4 +89,4 @@ Tài liệu này mô tả chi tiết cấu trúc, ý nghĩa, kiểu dữ liệu,
    * **Giá trị thiếu (`gia_tri_thieu`):** Loại bỏ các bản ghi thiếu dữ liệu (`dropna()`) trên bảng hợp nhất, giữ lại `108.643` bản ghi đầy đủ thông tin phục vụ phân tích thời gian giao nhận.
    * **Bản ghi trùng (`ban_ghi_trung`):** Loại bỏ các dòng trùng lặp hoàn toàn thông qua `drop_duplicates()`.
    * **Kiểu dữ liệu sai (`kieu_sai`):** Ép kiểu chuẩn `datetime64[us]` cho các cột có chứa từ khóa `_timestamp`, `_date`, `ngay` với chế độ `errors="coerce"`.
-   * **Danh mục chưa chuẩn hóa (`danh_muc_chuan_hoa`):** Chuẩn hóa toàn bộ các cột kiểu chuỗi về dạng viết thường, loại bỏ khoảng trắng thừa ở hai đầu và ánh xạ từ đồng nghĩa qua `tu_dien_thay_the`.
+   * **Danh mục chưa chuẩn hóa (`danh_muc_chuan_hoa`):** Chuẩn hóa các cột chuỗi; chỉ số `danh_muc_chuan_hoa` hiện đếm ô cần chuẩn hóa trong cột `product_category_name`.
