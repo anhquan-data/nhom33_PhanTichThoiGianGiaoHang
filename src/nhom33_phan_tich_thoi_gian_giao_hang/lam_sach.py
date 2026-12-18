@@ -318,7 +318,10 @@ class QuyTrinhLamSach(BoLamSach):
 
         Tra ve:
             Tu dien gom dung 4 khoa: gia_tri_thieu, ban_ghi_trung,
-            kieu_sai, danh_muc_chuan_hoa.
+            kieu_sai, danh_muc_chuan_hoa. Chi so kieu_sai dem so o co du lieu
+            trong cac cot ma kieu dau vao la chuoi/object va kieu sau lam sach
+            la datetime hoac so; day la so o duoc chuyen kieu, khong phai so
+            gia tri chuyen doi that bai.
 
         Ngoai le:
             DuLieuError : khi truoc hoac sau khong phai pandas DataFrame.
@@ -335,6 +338,7 @@ class QuyTrinhLamSach(BoLamSach):
         ban_ghi_trung = max(0, trung_truoc - trung_sau)
 
         kieu_sai = 0
+        chi_tiet_kieu_sai: dict[str, int] = {}
         danh_muc_chuan_hoa = 0
 
         for col in truoc.columns:
@@ -351,14 +355,30 @@ class QuyTrinhLamSach(BoLamSach):
             if sau_la_ngay and not truoc_la_ngay:
                 # Cot ngay dang luu bang chuoi/object van la sai kieu du lieu,
                 # ke ca khi cac gia tri co the chuyen doi thanh datetime.
-                kieu_sai += int(cot_truoc.notna().sum())
+                so_o_chuyen = int(cot_truoc.notna().sum())
+                kieu_sai += so_o_chuyen
+                chi_tiet_kieu_sai[col] = so_o_chuyen
             elif sau_la_so and not truoc_la_so:
                 # Tuong tu, dem cac o co du lieu trong cot da duoc chuyen sang so.
-                kieu_sai += int(cot_truoc.notna().sum())
-            elif QuyTrinhLamSach._la_cot_chuoi(cot_sau):
+                so_o_chuyen = int(cot_truoc.notna().sum())
+                kieu_sai += so_o_chuyen
+                chi_tiet_kieu_sai[col] = so_o_chuyen
+            elif col == "product_category_name" and QuyTrinhLamSach._la_cot_chuoi(cot_sau):
                 hop_le = cot_truoc.dropna().astype(str)
-                chua_chuan = hop_le != hop_le.str.strip().str.lower()
+                da_chuan = (
+                    hop_le.str.strip()
+                    .str.lower()
+                    .str.replace(r"\\s+", " ", regex=True)
+                )
+                chua_chuan = hop_le != da_chuan
                 danh_muc_chuan_hoa += int(chua_chuan.sum())
+
+        if chi_tiet_kieu_sai:
+            _LOGGER.info(
+                "Chi tiet so o duoc chuyen kieu du lieu: %s (tong: %d)",
+                chi_tiet_kieu_sai,
+                kieu_sai,
+            )
 
         return {
             "gia_tri_thieu": gia_tri_thieu,

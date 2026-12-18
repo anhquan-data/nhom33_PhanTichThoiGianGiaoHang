@@ -327,10 +327,11 @@ class BoPhanTich:
 
         bang_dm = self.tong_hop_theo_nhom([self._cot_danh_muc])
         dm_lon_nhat = str(bang_dm.loc[0, self._cot_danh_muc])
-        tk_dm_lon = self[dm_lon_nhat]
+        tk_dm_nhieu_don = self[dm_lon_nhat]
 
         vi_tri_cham = bang_dm["thoi_gian_tb_ngay"].idxmax()
         dm_cham_nhat = str(bang_dm.loc[vi_tri_cham, self._cot_danh_muc])
+        tk_dm_cham_nhat = self[dm_cham_nhat]
 
         vi_tri_phi_cao = bang_dm["phi_ship_tb_brl"].idxmax()
         dm_phi_cao = str(bang_dm.loc[vi_tri_phi_cao, self._cot_danh_muc])
@@ -351,10 +352,13 @@ class BoPhanTich:
             "ty_le_giao_tre_phan_tram": round(float(np.mean(tre) * 100.0), 2),
             "tuong_quan_phi_ship_thoi_gian": round(tuong_quan, 4),
             "danh_muc_nhieu_don_nhat": dm_lon_nhat,
-            "thoi_gian_tb_danh_muc_lon_nhat_ngay": tk_dm_lon[
+            "thoi_gian_tb_danh_muc_nhieu_don_nhat_ngay": tk_dm_nhieu_don[
                 "thoi_gian_tb_ngay"
             ],
             "danh_muc_giao_cham_nhat": dm_cham_nhat,
+            "thoi_gian_tb_danh_muc_giao_cham_nhat_ngay": tk_dm_cham_nhat[
+                "thoi_gian_tb_ngay"
+            ],
             "danh_muc_phi_ship_cao_nhat": dm_phi_cao,
             "quy_ty_le_tre_cao_nhat": quy_tre_nhat,
         }

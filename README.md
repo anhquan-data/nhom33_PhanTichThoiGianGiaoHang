@@ -125,21 +125,21 @@ nhom33_PhanTichThoiGianGiaoHang/
 
 ## Quyet dinh lam sach du lieu
 
-Tren bo du lieu hop nhat `112.650` dong, khau lam sach giu lai **`108.643` dong** (loai **`4.007` dong**, chiem **`3,56%`**) voi ket qua dem khuyet tat trong `ket_qua/tom_tat.json` (`gia_tri_thieu = 10.147`, `ban_ghi_trung = 0`, `kieu_sai = 0`, `danh_muc_chuan_hoa = 0`):
+Tren bo du lieu hop nhat, khau lam sach xu ly gia tri thieu, ban ghi trung lap, kieu du lieu va chuoi danh muc. Cac so dong dau vao/dau ra va bon chi so khuyet tat can doc tu `ket_qua/tom_tat.json` sau moi lan chay; khong nen dien lai so lieu cu vao README neu chua chay lai quy trinh tren bo du lieu hien tai:
 
 | Khuyet tat gap phai | Cach xu ly | Ly do chon cach do |
 | :--- | :--- | :--- |
 | **Gia tri thieu (`NaN`)** — phat hien `10.147` o thieu (chu yeu o `order_delivered_customer_date`, `order_delivered_carrier_date`, `product_category_name` va kich thuoc san pham) | Loai bo cac dong chua gia tri thieu bang `dropna()` (mac dinh trong `cau_hinh.yaml`), loai `4.007` dong (`3,56%`). | Neu dien bu ngay giao hang bang gia tri trung binh hoac trung vi se lam sai lech truc tiep thoi gian giao hang thuc te va ty le giao tre; viec loai bo chi mat `3,56%` ban ghi nen bao toan du do tin cay thong ke. |
-| **Khoa khong khop khi hop nhat** — `775` don hang trong bang `orders` khong co dong mat hang trong `order_items` | Ghi nhan so luong khoa lech vao `nhat_ky.log` va su dung `inner join` qua `BoHopNhatOlist` khi ghep 3 bang. | Neu dung `left join` thi `775` don hang khong co `product_id`, `freight_value` va danh muc san pham se tao ra toan `NaN` o cac bien phan tich chinh va van phai loai bo o buoc sau. |
+| **Khoa khong khop khi hop nhat** — `775` don hang trong bang `orders` khong co dong mat hang trong `order_items` | Ghi nhan so luong khoa lech vao `nhat_ky.log`; `BoHopNhatOlist` ghep bang chi tiet voi bang don hang va bang san pham bang `left join`, sau do khau lam sach loai cac dong con thieu thong tin bang `dropna()`. | Neu dung `left join` thi `775` don hang khong co `product_id`, `freight_value` va danh muc san pham se tao ra toan `NaN` o cac bien phan tich chinh va van phai loai bo o buoc sau. |
 | **Ban ghi trung lap** — kiem tra toan bo `112.650` dong (du lieu goc Olist co `0` dong trung hoan toan; da kiem chung bang ca test cay trung lap) | Ap dung `drop_duplicates()` truoc khi xu ly thieu va ep kieu trong `QuyTrinhLamSach`. | Neu bo qua buoc loc trung khi nap them du lieu ky sau, mot don hang bi lap se bi dem hai lan, lam lech so don, phi ship trung binh va ty le giao tre. |
-| **Kieu du lieu thoi gian / so sai dinh dang** — cac cot moc thoi gian doc tu CSV ban dau o dang chuoi (du lieu goc co `0` gia tri loi dinh dang; da kiem chung bang ca test sai dinh dang) | Tu dong nhan dien cot ngay qua `tu_khoa_cot_ngay` (`_timestamp`, `_date`, `ngay`) trong `cau_hinh.yaml`, ep kieu bang `pd.to_datetime(..., errors="coerce")` va loai bo `NaT`. | Neu de chuoi hoac dung `errors="raise"` thi khong tinh duoc hieu thoi gian theo ngay va chuong trinh se dung dot ngot khi gap du lieu moi co chuoi ngay loi. |
+| **Kieu du lieu thoi gian / so sai dinh dang** — cac cot moc thoi gian doc tu CSV ban dau o dang chuoi (du lieu goc co `0` gia tri loi dinh dang; da kiem chung bang ca test sai dinh dang) | Tu dong nhan dien cot ngay qua `tu_khoa_cot_ngay` (`_timestamp`, `_date`, `_at`, `ngay`) trong `cau_hinh.yaml`, ep kieu bang `pd.to_datetime(..., errors="coerce")` va loai bo dong co gia tri ngay khong chuyen doi duoc. | Neu de chuoi hoac dung `errors="raise"` thi khong tinh duoc hieu thoi gian theo ngay va chuong trinh se dung dot ngot khi gap du lieu moi co chuoi ngay loi. |
 | **Danh muc va chuoi chua chuan hoa** — khoang trang thua, chu hoa/thuong khong dong nhat (du lieu goc da viet thuong sach `0` o; da kiem chung bang ca test cay loi chuoi) | Cat khoang trang 2 dau, chuyen chu thuong, gom khoang trang thua bang `regex=True` va ho tro `tu_dien_thay_the` trong `cau_hinh.yaml`. | Neu khong chuan hoa truoc khi gom nhom `groupby`, cung mot danh muc viet hoa/thuong khac nhau (vi du `"Delivered"` va `"delivered"`) se bi tach thanh nhieu nhom sai lech. |
 
 ## Ket qua chinh
 
 Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi chay `python chay.py --giai-doan tat-ca`:
 
-* **Quy mo phan tich:** **`108.643`** dong mat hang hop le thuoc **`73`** nhom danh muc san pham (tu `112.650` dong tho sau hop nhat, loai `4.007` dong thieu).
+* **Quy mo phan tich:** lay so dong va so nhom danh muc truc tiep tu `ket_qua/tom_tat.json` sau lan chay gan nhat.
 * **Thoi gian giao hang thuc te:**
   * Trung binh: **`12,47` ngay**
   * Trung vi (Median): **`10,18` ngay**
@@ -149,13 +149,13 @@ Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi ch
   * Phi van chuyen trung binh: **`19,98` BRL**
   * He so tuong quan Pearson giua phi van chuyen va thoi gian giao hang: **`0,215`** *(tuong quan duong muc yeu — phi ship cao hon co xu huong giao lau hon do hang cong kenh hoac khoang cach xa, nhung khong phai yeu to quyet dinh duy nhat)*.
 * **So sanh theo danh muc san pham:**
-  * Danh muc co nhieu don nhat: **`cama_mesa_banho`** (thoi gian giao trung binh **`12,81` ngay**).
-  * Danh muc giao cham nhat: **`moveis_escritorio`**.
+  * Danh muc co nhieu don nhat: **`cama_mesa_banho`** (thoi gian giao trung binh **`12,81` ngay**; duoc ghi trong JSON bang khoa `thoi_gian_tb_danh_muc_nhieu_don_nhat_ngay`).
+  * Danh muc giao cham nhat: **`moveis_escritorio`** (thoi gian giao trung binh **`20,84` ngay**; duoc ghi trong JSON bang khoa `thoi_gian_tb_danh_muc_giao_cham_nhat_ngay`).
   * Danh muc co phi van chuyen trung binh cao nhat: **`pcs`**.
 * **Cac san pham dau ra duoc tao tu dong:**
   * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`.
   * Bang tong hop (`ket_qua/bang/`): `tong_hop_theo_danh_muc.csv`, `tong_hop_theo_quy.csv`.
-  * Kiem thu tu dong: **`25/25`** ca kiem thu `pytest` dat (`100%` passed) va **`0`** loi `ruff`.
+  * Bo kiem thu hien co 25 ham `test_*`. Can chay `pytest -q` va `ruff check .` tren may truoc khi ghi ket qua dat/khong dat vao bao cao.
 
 ## Moi truong
 

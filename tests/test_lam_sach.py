@@ -40,8 +40,8 @@ def _tao_bang_olist_co_khuyet_tat() -> pd.DataFrame:
     df.loc[1, "order_status"] = None
     # 3. Tao 1 gia tri sai dinh dang ngay o dong 2
     df.loc[2, "order_purchase_timestamp"] = "sai_dinh_dang"
-    # 4. Tao 1 o chuoi chua chuan hoa (viet hoa + khoang trang thua) o dong 3
-    df.loc[3, "order_status"] = "  Delivered  "
+    # 4. Tao 1 o danh muc chua chuan hoa o dong 3
+    df.loc[3, "product_category_name"] = "  TEST_CATEGORY  "
     return df
 
 
@@ -83,6 +83,8 @@ def test_lam_sach_khong_sua_df_goc_va_goi_hai_lan() -> None:
     assert pd.api.types.is_datetime64_any_dtype(
         lan_1["order_purchase_timestamp"]
     )
+    # Cot co hau to _at cung phai duoc nhan dien la moc thoi gian.
+    assert pd.api.types.is_datetime64_any_dtype(lan_1["order_approved_at"])
 
 
 def test_thong_ke_lam_sach_bat_bien() -> None:
@@ -101,8 +103,12 @@ def test_thong_ke_lam_sach_bat_bien() -> None:
     assert all(isinstance(v, int) for v in tk.values())
     assert tk["gia_tri_thieu"] == 1
     assert tk["ban_ghi_trung"] == 1
-    assert tk["kieu_sai"] == int(
-        df_truoc["order_purchase_timestamp"].notna().sum()
+    cac_cot_ngay = [
+        cot for cot in df_truoc.columns
+        if any(tu_khoa in cot.lower() for tu_khoa in ("_timestamp", "_date", "_at", "ngay"))
+    ]
+    assert tk["kieu_sai"] == sum(
+        int(df_truoc[cot].notna().sum()) for cot in cac_cot_ngay
     )
     assert tk["danh_muc_chuan_hoa"] == 1
 

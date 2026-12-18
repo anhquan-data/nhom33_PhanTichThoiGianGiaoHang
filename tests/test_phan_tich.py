@@ -97,10 +97,24 @@ def test_tra_loi_cau_hoi_hop_le() -> None:
         "thoi_gian_giao_p90_ngay",
         "phi_ship_tb_brl",
         "danh_muc_nhieu_don_nhat",
+        "thoi_gian_tb_danh_muc_nhieu_don_nhat_ngay",
+        "danh_muc_giao_cham_nhat",
+        "thoi_gian_tb_danh_muc_giao_cham_nhat_ngay",
         "quy_ty_le_tre_cao_nhat",
     ]:
         assert khoa in dap_an
         assert isinstance(dap_an[khoa], int | float | str)
+
+    bo_pt = BoPhanTich(df_sach)
+    bang_dm = bo_pt.tong_hop_theo_nhom(["product_category_name"])
+    dong_cham_nhat = bang_dm.loc[bang_dm["thoi_gian_tb_ngay"].idxmax()]
+    assert dap_an["danh_muc_giao_cham_nhat"] == dong_cham_nhat[
+        "product_category_name"
+    ]
+    assert dap_an["thoi_gian_tb_danh_muc_giao_cham_nhat_ngay"] == dong_cham_nhat[
+        "thoi_gian_tb_ngay"
+    ]
+    assert "thoi_gian_tb_danh_muc_lon_nhat_ngay" not in dap_an
 
 
 def test_tra_loi_cau_hoi_dau_vao_sai_kieu() -> None:
