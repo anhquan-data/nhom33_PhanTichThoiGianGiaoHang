@@ -101,7 +101,9 @@ def test_thong_ke_lam_sach_bat_bien() -> None:
     assert all(isinstance(v, int) for v in tk.values())
     assert tk["gia_tri_thieu"] == 1
     assert tk["ban_ghi_trung"] == 1
-    assert tk["kieu_sai"] == 1
+    assert tk["kieu_sai"] == int(
+        df_truoc["order_purchase_timestamp"].notna().sum()
+    )
     assert tk["danh_muc_chuan_hoa"] == 1
 
 
