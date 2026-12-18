@@ -90,6 +90,8 @@ nhom33_PhanTichThoiGianGiaoHang/
 |   |-- test_lam_sach.py                
 |   |-- test_phan_tich.py              
 |   `-- test_bieu_do.py                 
+|-- notebooks/
+|   `-- 1.0-khao-sat-ban-dau.ipynb      
 |-- ket_qua/
 |   |-- hinh/                           
 |   |-- bang/                           
