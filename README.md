@@ -149,8 +149,8 @@ Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi ch
   * Phi van chuyen trung binh: **`19,98` BRL**
   * He so tuong quan Pearson giua phi van chuyen va thoi gian giao hang: **`0,215`** *(tuong quan duong muc yeu — phi ship cao hon co xu huong giao lau hon do hang cong kenh hoac khoang cach xa, nhung khong phai yeu to quyet dinh duy nhat)*.
 * **So sanh theo danh muc san pham:**
-  * Danh muc co nhieu don nhat: **`cama_mesa_banho`** (thoi gian giao trung binh **`12,81` ngay**).
-  * Danh muc giao cham nhat: **`moveis_escritorio`**.
+  * Danh muc co nhieu don nhat: **`cama_mesa_banho`** (thoi gian giao trung binh **`12,81` ngay**; duoc ghi trong JSON bang khoa `thoi_gian_tb_danh_muc_nhieu_don_nhat_ngay`).
+  * Danh muc giao cham nhat: **`moveis_escritorio`** (thoi gian giao trung binh **`20,84` ngay**; duoc ghi trong JSON bang khoa `thoi_gian_tb_danh_muc_giao_cham_nhat_ngay`).
   * Danh muc co phi van chuyen trung binh cao nhat: **`pcs`**.
 * **Cac san pham dau ra duoc tao tu dong:**
   * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`.
