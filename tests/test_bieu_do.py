@@ -31,14 +31,23 @@ def _lay_bang_mau_sach() -> pd.DataFrame:
     return lam_sach(nap_du_lieu(THU_MUC_MAU))
 
 
-def test_ve_bieu_do_tao_du_ba_tep_png(tmp_path: Path) -> None:
-    """Truong hop thuong: xuat du 3 tep PNG hop le vao thu_muc_ra."""
+def test_ve_bieu_do_tao_du_sau_tep_png(tmp_path: Path) -> None:
+    """Truong hop thuong: xuat du 6 tep PNG hop le vao thu_muc_ra."""
     df_sach = _lay_bang_mau_sach()
     thu_muc_hinh = tmp_path / "hinh_kiem_thu"
 
     ds_tep = ve_bieu_do(df_sach, thu_muc_hinh)
 
-    assert len(ds_tep) == 3
+    ten_mong_doi = [
+        "h1_thoi_gian_giao_top_danh_muc.png",
+        "h2_phi_ship_va_thoi_gian_giao.png",
+        "h3_xu_huong_giao_hang_theo_quy.png",
+        "h4_phan_bo_thoi_gian_va_chenh_lech.png",
+        "h5_ty_le_tre_va_phi_ship_top_danh_muc.png",
+        "h6_khoi_luong_phi_ship_va_thoi_gian_giao.png",
+    ]
+    assert len(ds_tep) == 6
+    assert [tep.name for tep in ds_tep] == ten_mong_doi
     for tep in ds_tep:
         assert isinstance(tep, Path)
         assert tep.exists()
@@ -65,3 +74,10 @@ def test_ve_bieu_do_quan_he_chua_kiem_tra_kieu(tmp_path: Path) -> None:
     """Ca bien 3: Truyen sai doi tuong vao VeBieuDo phai phat DuLieuError."""
     with pytest.raises(DuLieuError):
         VeBieuDo("khong_phai_bo_phan_tich", tmp_path)  # type: ignore[arg-type]
+
+
+def test_ve_bieu_do_thieu_cot_khoi_luong(tmp_path: Path) -> None:
+    """Ca bien 4: Bang thieu cot product_weight_g phai phat ThieuCotError."""
+    df_thieu_kl = _lay_bang_mau_sach().drop(columns=["product_weight_g"])
+    with pytest.raises(ThieuCotError):
+        ve_bieu_do(df_thieu_kl, tmp_path / "hinh_thieu_kl")

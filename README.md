@@ -115,7 +115,7 @@ nhom33_PhanTichThoiGianGiaoHang/
 | `BoLamSach` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Cung cap cac thao tac lam sach co ban (loc trung, xu ly thieu, ep kieu ngay, chuan hoa chuoi, noi bang) va thuoc tinh thong ke. |
 | `QuyTrinhLamSach` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Ke thua `BoLamSach` de dieu phoi quy trinh lam sach theo `cau_hinh.yaml` va thong ke 4 loai khuyet tat. |
 | `BoPhanTich` | `src/nhom33_phan_tich_thoi_gian_giao_hang/phan_tich.py` | Tinh cac bien thoi gian giao hang vector hoa bang NumPy, tong hop thong ke theo nhom va tra loi cac cau hoi nghien cuu. |
-| `VeBieuDo` | `src/nhom33_phan_tich_thoi_gian_giao_hang/bieu_do.py` | Nhan doi tuong `BoPhanTich` (quan he chua) va xuat 3 bieu do PNG do phan giai cao (>= 150 dpi) vao thu muc dich. |
+| `VeBieuDo` | `src/nhom33_phan_tich_thoi_gian_giao_hang/bieu_do.py` | Nhan doi tuong `BoPhanTich` (quan he chua) va xuat 6 bieu do PNG do phan giai cao (>= 150 dpi) vao thu muc dich. |
 | `DuLieuError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Dinh nghia lop ngoai le goc cho cac loi du lieu va cau hinh trong toan du an. |
 | `CauHinhError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi tep `cau_hinh.yaml` thieu hoac sai cau truc. |
 | `KhongTimThayTepError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi duong dan tep hoac thu muc du lieu dau vao khong ton tai. |
@@ -153,9 +153,9 @@ Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi ch
   * Danh muc giao cham nhat: **`moveis_escritorio`** (thoi gian giao trung binh **`20,84` ngay**; duoc ghi trong JSON bang khoa `thoi_gian_tb_danh_muc_giao_cham_nhat_ngay`).
   * Danh muc co phi van chuyen trung binh cao nhat: **`pcs`**.
 * **Cac san pham dau ra duoc tao tu dong:**
-  * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`.
+  * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`, `h4_phan_bo_thoi_gian_va_chenh_lech.png`, `h5_ty_le_tre_va_phi_ship_top_danh_muc.png`, `h6_khoi_luong_phi_ship_va_thoi_gian_giao.png`.
   * Bang tong hop (`ket_qua/bang/`): `tong_hop_theo_danh_muc.csv`, `tong_hop_theo_quy.csv`.
-  * Bo kiem thu hien co 26 ham `test_*`. Can chay `pytest -q` va `ruff check .` tren may truoc khi ghi ket qua dat/khong dat vao bao cao.
+  * Bo kiem thu hien co 27 ham `test_*`. Can chay `pytest -q` va `ruff check .` tren may truoc khi ghi ket qua dat/khong dat vao bao cao.
 
 ## Moi truong
 
