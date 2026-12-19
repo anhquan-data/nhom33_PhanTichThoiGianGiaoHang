@@ -20,7 +20,7 @@ if str(SRC_DIR) not in sys.path:
 from nhom33_phan_tich_thoi_gian_giao_hang.bieu_do import ve_bieu_do
 from nhom33_phan_tich_thoi_gian_giao_hang.cau_hinh import doc_cau_hinh
 from nhom33_phan_tich_thoi_gian_giao_hang.lam_sach import (
-    lam_sach,
+    QuyTrinhLamSach,
     thong_ke_lam_sach,
 )
 from nhom33_phan_tich_thoi_gian_giao_hang.lop_co_so import DuLieuError
@@ -185,10 +185,10 @@ def buoc_lam_sach(
     so_dong_tho = len(df_gop)
 
     cfg_lam_sach = cfg.get("lam_sach")
-    df_sach = lam_sach(
+    df_sach = QuyTrinhLamSach(
         df_gop,
         cau_hinh=cfg_lam_sach if isinstance(cfg_lam_sach, dict) else None,
-    )
+    ).chay()
     tk_lam_sach = thong_ke_lam_sach(df_gop, df_sach)
 
     tep_du_lieu_sach.parent.mkdir(parents=True, exist_ok=True)
