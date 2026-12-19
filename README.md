@@ -23,7 +23,6 @@ Chuong trinh hop nhat **3 nguon CSV doc lap** (tong dung luong `33.83 MB`):
 
 ### 1. Chuan bi du lieu tho (`data/raw/`)
 
-
 Khi chay `python chay.py --giai-doan nap` (hoac `tat-ca`), chuong trinh tu dong tai 3 tep tu `olistbr/brazilian-ecommerce` ve `data/raw/` neu chua co; cac lan chay sau doc truc tiep tu bo dem ngoai tuyen trong `data/raw/`.
 
 ### 2. Tao moi truong ao va cai dat thu vien
@@ -32,7 +31,7 @@ Tren **Windows (PowerShell)**:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
 ```
 
@@ -66,41 +65,41 @@ Toan bo ket qua (bieu do PNG, bang CSV, `tom_tat.json`, `nhat_ky.log`) duoc sinh
 
 ```text
 nhom33_PhanTichThoiGianGiaoHang/
-|-- README.md                           
-|-- PHAN_CONG.md                        
-|-- requirements.txt                    
-|-- cau_hinh.yaml                       
-|-- chay.py                             
-|-- .gitignore                          
+|-- README.md
+|-- PHAN_CONG.md
+|-- requirements.txt
+|-- cau_hinh.yaml
+|-- chay.py
+|-- .gitignore
 |-- data/
-|   |-- raw/                            
-|   `-- processed/                      
+|   |-- raw/
+|   `-- processed/
 |-- src/
 |   `-- nhom33_phan_tich_thoi_gian_giao_hang/
-|       |-- __init__.py                 
-|       |-- cau_hinh.py                 
-|       |-- lop_co_so.py                
-|       |-- nap.py                      
-|       |-- lam_sach.py                 
-|       |-- phan_tich.py                
-|       `-- bieu_do.py                  
+|       |-- __init__.py
+|       |-- cau_hinh.py
+|       |-- lop_co_so.py
+|       |-- nap.py
+|       |-- lam_sach.py
+|       |-- phan_tich.py
+|       `-- bieu_do.py
 |-- tests/
-|   |-- du_lieu_mau/                    
-|   |-- test_nap.py                     
-|   |-- test_lam_sach.py                
-|   |-- test_phan_tich.py              
-|   `-- test_bieu_do.py                 
+|   |-- du_lieu_mau/
+|   |-- test_nap.py
+|   |-- test_lam_sach.py
+|   |-- test_phan_tich.py
+|   `-- test_bieu_do.py
 |-- notebooks/
-|   `-- 1.0-khao-sat-ban-dau.ipynb      
+|   `-- 1.0-khao-sat-ban-dau.ipynb
 |-- ket_qua/
-|   |-- hinh/                           
-|   |-- bang/                           
-|   |-- tom_tat.json                    
-|   `-- nhat_ky.log                     
+|   |-- hinh/
+|   |-- bang/
+|   |-- tom_tat.json
+|   `-- nhat_ky.log
 `-- tai_lieu/
-    |-- tu_dien_du_lieu.md              
-    |-- BAO_CAO.pdf                     
-    `-- SLIDE.pdf                       
+    |-- tu_dien_du_lieu.md
+    |-- BAO_CAO.pdf
+    `-- SLIDE.pdf
 ```
 
 ## Danh sach lop
@@ -159,6 +158,7 @@ Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi ch
 
 ## Moi truong
 
+* **He dieu hanh:** `Windows 11`
 * **Phien ban Python:** `Python 3.12.9`
 * **Thu vien chinh (ghim phien ban trong `requirements.txt`):**
   * `pandas==3.1.2`
