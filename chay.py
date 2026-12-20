@@ -37,8 +37,8 @@ logger = logging.getLogger(__name__)
 
 _CAU_HOI_MAC_DINH = (
     "Thoi gian giao hang thuc te, ty le giao tre va phi van chuyen "
-    "phan bo nhu the nao giua cac danh muc san pham va qua cac quy "
-    "tren du lieu Olist?"
+    "phan bo nhu the nao giua cac danh muc san pham va bien dong ra sao "
+    "qua cac thang va cac quy tren du lieu Olist?"
 )
 
 
@@ -241,17 +241,21 @@ def buoc_phan_tich(
 
     kq_tong_hop_danh_muc = tong_hop(df_sach, theo=["product_category_name"])
     kq_tong_hop_quy = tong_hop(df_sach, theo=["quy_mua"])
+    kq_tong_hop_thang = tong_hop(df_sach, theo=["thang_mua"])
     kq_cau_hoi = tra_loi_cau_hoi(df_sach)
 
     thu_muc_bang.mkdir(parents=True, exist_ok=True)
     tep_bang_dm = thu_muc_bang / "tong_hop_theo_danh_muc.csv"
     tep_bang_quy = thu_muc_bang / "tong_hop_theo_quy.csv"
+    tep_bang_thang = thu_muc_bang / "tong_hop_theo_thang.csv"
     kq_tong_hop_danh_muc.to_csv(tep_bang_dm, index=False)
     kq_tong_hop_quy.to_csv(tep_bang_quy, index=False)
+    kq_tong_hop_thang.to_csv(tep_bang_thang, index=False)
 
     ds_bang = [
         tep_bang_dm.relative_to(ROOT_DIR).as_posix(),
         tep_bang_quy.relative_to(ROOT_DIR).as_posix(),
+        tep_bang_thang.relative_to(ROOT_DIR).as_posix(),
     ]
     for duong_dan in ds_bang:
         logger.info("Da xuat bang tong hop: %s", duong_dan)

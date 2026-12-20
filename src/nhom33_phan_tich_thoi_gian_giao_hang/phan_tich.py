@@ -118,7 +118,7 @@ class BoPhanTich:
                 )
 
     def _tao_bien_dan_xuat(self, ban_sao: pd.DataFrame) -> pd.DataFrame:
-        """Tinh 4 bien thoi gian giao hang bang phep toan vector hoa NumPy.
+        """Tinh cac bien thoi gian giao hang, thang_mua va quy_mua vector hoa.
 
         Tham so:
             ban_sao: ban sao cua DataFrame dau vao.
@@ -172,6 +172,9 @@ class BoPhanTich:
         ban_sao["thoi_gian_du_kien"] = ngay_du_kien
         ban_sao["chenh_lech_giao_hang"] = chenh_lech
         ban_sao["giao_tre"] = np.greater(chenh_lech, 0.0)
+        ban_sao["thang_mua"] = (
+            ban_sao[self._cot_ngay_mua].dt.to_period("M").astype(str)
+        )
         ban_sao["quy_mua"] = (
             ban_sao[self._cot_ngay_mua].dt.to_period("Q").astype(str)
         )
@@ -304,11 +307,19 @@ class BoPhanTich:
         ]
         ket_qua[cot_so_thuc] = ket_qua[cot_so_thuc].round(2)
 
-        if theo == ["quy_mua"]:
-            return ket_qua.sort_values("quy_mua").reset_index(drop=True)
+        if theo in (["quy_mua"], ["thang_mua"]):
+            return ket_qua.sort_values(theo[0]).reset_index(drop=True)
         return ket_qua.sort_values(
             "so_dong", ascending=False
         ).reset_index(drop=True)
+
+    def tong_hop_theo_thang(self) -> pd.DataFrame:
+        """Tong hop thoi gian giao, phi ship TB va ty le giao tre theo thang.
+
+        Tra ve:
+            DataFrame thong ke theo thang_mua sap xep tang dan theo thoi gian.
+        """
+        return self.tong_hop_theo_nhom(["thang_mua"])
 
     def tra_loi(self) -> dict[str, object]:
         """Tinh cac chi so tong hop tra loi cau hoi nghien cuu cua nhom.
@@ -340,9 +351,18 @@ class BoPhanTich:
         vi_tri_quy_tre = bang_quy["ty_le_giao_tre_phan_tram"].idxmax()
         quy_tre_nhat = str(bang_quy.loc[vi_tri_quy_tre, "quy_mua"])
 
+        bang_thang = self.tong_hop_theo_thang()
+        vi_tri_thang_nhieu = bang_thang["so_dong"].idxmax()
+        thang_nhieu_don = str(bang_thang.loc[vi_tri_thang_nhieu, "thang_mua"])
+        vi_tri_thang_cham = bang_thang["thoi_gian_tb_ngay"].idxmax()
+        thang_giao_cham = str(bang_thang.loc[vi_tri_thang_cham, "thang_mua"])
+        vi_tri_thang_tre = bang_thang["ty_le_giao_tre_phan_tram"].idxmax()
+        thang_tre_nhat = str(bang_thang.loc[vi_tri_thang_tre, "thang_mua"])
+
         return {
             "so_dong_phan_tich": len(self),
             "so_nhom_danh_muc": len(self.danh_sach_danh_muc),
+            "so_thang_phan_tich": len(bang_thang),
             "thoi_gian_giao_tb_ngay": round(float(np.mean(tg)), 2),
             "thoi_gian_giao_trung_vi_ngay": round(float(np.median(tg)), 2),
             "thoi_gian_giao_p90_ngay": round(
@@ -361,6 +381,9 @@ class BoPhanTich:
             ],
             "danh_muc_phi_ship_cao_nhat": dm_phi_cao,
             "quy_ty_le_tre_cao_nhat": quy_tre_nhat,
+            "thang_nhieu_don_nhat": thang_nhieu_don,
+            "thang_giao_cham_nhat": thang_giao_cham,
+            "thang_ty_le_tre_cao_nhat": thang_tre_nhat,
         }
 
 

@@ -575,8 +575,80 @@ class VeBieuDo:
         )
         return self._luu_hinh(fig, "h6_khoi_luong_phi_ship_va_thoi_gian_giao.png")
 
+    def ve_xu_huong_theo_thang(self) -> Path:
+        """Ve 3 bieu do con xep doc cho thoi gian giao, ty le tre va phi ship theo thang.
+
+        Tra ve:
+            Duong dan tep PNG cua bieu do Hinh 7.
+        """
+        bang_thang = self._bo_phan_tich.tong_hop_theo_thang()
+        cac_thang = bang_thang["thang_mua"].astype(str).tolist()
+        truc_x = np.arange(len(cac_thang))
+
+        fig = Figure(figsize=(11.5, 8.8))
+        ax1, ax2, ax3 = fig.subplots(nrows=3, ncols=1, sharex=True)
+
+        ax1.plot(
+            truc_x,
+            bang_thang["thoi_gian_tb_ngay"],
+            marker="o",
+            markersize=4.5,
+            linewidth=2.0,
+            color="#1d3557",
+            label="Thoi gian giao trung binh (ngay)",
+        )
+        ax1.plot(
+            truc_x,
+            bang_thang["thoi_gian_trung_vi_ngay"],
+            marker="s",
+            markersize=4.0,
+            linestyle="--",
+            linewidth=1.8,
+            color="#457b9d",
+            label="Thoi gian giao trung vi (ngay)",
+        )
+        ax1.set_ylim(bottom=0)
+        ax1.set_ylabel("Thoi gian giao (ngay)")
+        ax1.set_title(
+            "Bien dong thoi gian giao hang, ty le giao tre va phi ship theo thang"
+        )
+        ax1.grid(True, linestyle="--", alpha=0.4)
+        ax1.legend(loc="upper right")
+
+        ax2.bar(
+            truc_x,
+            bang_thang["ty_le_giao_tre_phan_tram"],
+            width=0.6,
+            color="#e76f51",
+            alpha=0.9,
+            label="Ty le don giao tre (%)",
+        )
+        ax2.set_ylim(bottom=0)
+        ax2.set_ylabel("Ty le giao tre (%)")
+        ax2.grid(axis="y", linestyle="--", alpha=0.4)
+        ax2.legend(loc="upper right")
+
+        ax3.plot(
+            truc_x,
+            bang_thang["phi_ship_tb_brl"],
+            marker="^",
+            markersize=5.0,
+            linewidth=2.0,
+            color="#2a9d8f",
+            label="Phi van chuyen trung binh (BRL)",
+        )
+        ax3.set_ylim(bottom=0)
+        ax3.set_xticks(truc_x)
+        ax3.set_xticklabels(cac_thang, rotation=45, ha="right")
+        ax3.set_xlabel("Thang dat hang (Nam-Thang)")
+        ax3.set_ylabel("Phi ship TB (BRL)")
+        ax3.grid(True, linestyle="--", alpha=0.4)
+        ax3.legend(loc="lower right")
+
+        return self._luu_hinh(fig, "h7_xu_huong_giao_hang_theo_thang.png")
+
     def xuat_tat_ca(self) -> list[Path]:
-        """Tao thu muc dich va xuat toan bo 6 bieu do phan tich ra tep PNG.
+        """Tao thu muc dich va xuat toan bo 7 bieu do phan tich ra tep PNG.
 
         Tra ve:
             Danh sach duong dan Path cua cac tep PNG da tao.
@@ -589,6 +661,7 @@ class VeBieuDo:
             self.ve_phan_bo_thoi_gian_va_chenh_lech(),
             self.ve_ty_le_tre_va_phi_ship_top_danh_muc(),
             self.ve_khoi_luong_phi_ship_va_thoi_gian(),
+            self.ve_xu_huong_theo_thang(),
         ]
 
 

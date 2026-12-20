@@ -79,6 +79,8 @@ Tài liệu này mô tả chi tiết cấu trúc, ý nghĩa, kiểu dữ liệu,
 | `thoi_gian_du_kien` | `float64` | Tổng thời gian giao hàng dự kiến ban đầu hệ thống thông báo. | Ngày (`days`) | `(order_estimated_delivery_date - order_purchase_timestamp).dt.total_seconds() / 86400`, giá trị `> 0`. |
 | `chenh_lech_giao_hang` | `float64` | Chênh lệch giữa thời gian giao thực tế và thời gian dự kiến. | Ngày (`days`) | `(order_delivered_customer_date - order_estimated_delivery_date).dt.total_seconds() / 86400` (`< 0`: giao sớm, `> 0`: giao trễ). |
 | `giao_tre` | `bool` / `int64` | Cờ đánh dấu đơn hàng có bị giao trễ so với ngày dự kiến. | Nhị phân (`True`/`False` hoặc `1`/`0`) | `True` (`1`) nếu `chenh_lech_giao_hang > 0`, ngược lại là `False` (`0`). |
+| `thang_mua` | `str` | Tháng đặt mua đơn hàng dùng để phân tích biến động theo tháng. | Năm-Tháng (`YYYY-MM`) | `order_purchase_timestamp.dt.to_period("M").astype(str)` (từ `2016-09` đến `2018-08`). |
+| `quy_mua` | `str` | Quý đặt mua đơn hàng dùng để phân tích xu hướng theo quý. | Năm-Quý (`YYYYQ#`) | `order_purchase_timestamp.dt.to_period("Q").astype(str)` (từ `2016Q3` đến `2018Q3`). |
 
 ---
 

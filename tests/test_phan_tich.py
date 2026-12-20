@@ -101,6 +101,10 @@ def test_tra_loi_cau_hoi_hop_le() -> None:
         "danh_muc_giao_cham_nhat",
         "thoi_gian_tb_danh_muc_giao_cham_nhat_ngay",
         "quy_ty_le_tre_cao_nhat",
+        "so_thang_phan_tich",
+        "thang_nhieu_don_nhat",
+        "thang_giao_cham_nhat",
+        "thang_ty_le_tre_cao_nhat",
     ]:
         assert khoa in dap_an
         assert isinstance(dap_an[khoa], int | float | str)
@@ -136,3 +140,48 @@ def test_bo_phan_tich_phuong_thuc_dac_biet() -> None:
 
     with pytest.raises(DuLieuError):
         _ = bo_pt["danh_muc_khong_co"]
+
+
+def test_tao_bien_thang_mua_va_tong_hop_theo_thang() -> None:
+    """Kiem tra tao thang_mua, so dong, thoi gian TB, phi ship TB, ty le tre va thu tu thang."""
+    # Xao tron thu tu thang (2017-03 -> 2017-01 -> 2017-02) de kiem tra sap xep
+    df_gia_lap = pd.DataFrame(
+        {
+            "order_id": ["d1", "d2", "d3", "d4"],
+            "product_category_name": ["nhom_a", "nhom_a", "nhom_b", "nhom_b"],
+            "freight_value": [30.0, 10.0, 20.0, 25.0],
+            "order_purchase_timestamp": [
+                "2017-03-05 08:00:00",
+                "2017-01-10 00:00:00",
+                "2017-01-15 00:00:00",
+                "2017-02-01 12:00:00",
+            ],
+            "order_delivered_customer_date": [
+                "2017-03-20 08:00:00",  # 15 ngay (tre so voi du kien 10 ngay)
+                "2017-01-18 00:00:00",  # 8 ngay (som so voi du kien 12 ngay)
+                "2017-01-27 00:00:00",  # 12 ngay (tre so voi du kien 10 ngay)
+                "2017-02-07 12:00:00",  # 6 ngay (som so voi du kien 10 ngay)
+            ],
+            "order_estimated_delivery_date": [
+                "2017-03-15 08:00:00",
+                "2017-01-22 00:00:00",
+                "2017-01-25 00:00:00",
+                "2017-02-11 12:00:00",
+            ],
+        }
+    )
+
+    bo_pt = BoPhanTich(df_gia_lap)
+    assert bo_pt.du_lieu["thang_mua"].tolist() == [
+        "2017-03",
+        "2017-01",
+        "2017-01",
+        "2017-02",
+    ]
+
+    bang_thang = tong_hop(df_gia_lap, ["thang_mua"])
+    assert bang_thang["thang_mua"].tolist() == ["2017-01", "2017-02", "2017-03"]
+    assert bang_thang["so_dong"].tolist() == [2, 1, 1]
+    assert bang_thang["thoi_gian_tb_ngay"].tolist() == [10.0, 6.0, 15.0]
+    assert bang_thang["phi_ship_tb_brl"].tolist() == [15.0, 25.0, 30.0]
+    assert bang_thang["ty_le_giao_tre_phan_tram"].tolist() == [50.0, 0.0, 100.0]

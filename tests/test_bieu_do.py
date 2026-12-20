@@ -31,8 +31,8 @@ def _lay_bang_mau_sach() -> pd.DataFrame:
     return lam_sach(nap_du_lieu(THU_MUC_MAU))
 
 
-def test_ve_bieu_do_tao_du_sau_tep_png(tmp_path: Path) -> None:
-    """Truong hop thuong: xuat du 6 tep PNG hop le vao thu_muc_ra."""
+def test_ve_bieu_do_tao_du_bay_tep_png(tmp_path: Path) -> None:
+    """Truong hop thuong: xuat du 7 tep PNG hop le vao thu_muc_ra."""
     df_sach = _lay_bang_mau_sach()
     thu_muc_hinh = tmp_path / "hinh_kiem_thu"
 
@@ -45,8 +45,9 @@ def test_ve_bieu_do_tao_du_sau_tep_png(tmp_path: Path) -> None:
         "h4_phan_bo_thoi_gian_va_chenh_lech.png",
         "h5_ty_le_tre_va_phi_ship_top_danh_muc.png",
         "h6_khoi_luong_phi_ship_va_thoi_gian_giao.png",
+        "h7_xu_huong_giao_hang_theo_thang.png",
     ]
-    assert len(ds_tep) == 6
+    assert len(ds_tep) == 7
     assert [tep.name for tep in ds_tep] == ten_mong_doi
     for tep in ds_tep:
         assert isinstance(tep, Path)
@@ -54,6 +55,19 @@ def test_ve_bieu_do_tao_du_sau_tep_png(tmp_path: Path) -> None:
         assert tep.suffix == ".png"
         assert tep.stat().st_size > 1000
         assert tep.read_bytes()[:4] == b"\x89PNG"
+
+
+def test_ve_bieu_do_xu_huong_theo_thang(tmp_path: Path) -> None:
+    """Kiem tra bieu do bien dong theo thang duoc tao thanh cong va dung tep PNG."""
+    df_sach = _lay_bang_mau_sach()
+    bo_ve = VeBieuDo.tu_dataframe(df_sach, tmp_path / "hinh_thang")
+
+    tep_thang = bo_ve.ve_xu_huong_theo_thang()
+
+    assert tep_thang.name == "h7_xu_huong_giao_hang_theo_thang.png"
+    assert tep_thang.exists()
+    assert tep_thang.stat().st_size > 1000
+    assert tep_thang.read_bytes()[:4] == b"\x89PNG"
 
 
 def test_ve_bieu_do_bang_rong(tmp_path: Path) -> None:

@@ -2,7 +2,7 @@
 
 ## Cau hoi phan tich
 
-Trong tap don hang thuong mai dien tu Olist (giai doan 2016–2018), **thoi gian giao hang thuc te** (trung binh, trung vi, phan vi P90) va **ty le giao tre so voi du kien** phan bo nhu the nao giua **73 nhom danh muc san pham** va qua **cac quy**, dong thoi **phi van chuyen (`freight_value`)** co moi tuong quan ra sao voi thoi gian giao hang?
+Trong tap don hang thuong mai dien tu Olist (giai doan 2016–2018), **thoi gian giao hang thuc te** (trung binh, trung vi, phan vi P90) va **ty le giao tre so voi du kien** phan bo nhu the nao giua **73 nhom danh muc san pham** va bien dong ra sao qua **cac thang va cac quy**, dong thoi **phi van chuyen (`freight_value`)** co moi tuong quan ra sao voi thoi gian giao hang?
 
 ## Nguon du lieu
 
@@ -113,8 +113,8 @@ nhom33_PhanTichThoiGianGiaoHang/
 | `TrinhDieuPhoiNap` | `src/nhom33_phan_tich_thoi_gian_giao_hang/nap.py` | Lua chon bo nap phu hop (`NapCsv`, `NapJson` hoac `BoHopNhatOlist`) dua tren duong dan tep hoac thu muc dau vao. |
 | `BoLamSach` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Cung cap cac thao tac lam sach co ban (loc trung, xu ly thieu, ep kieu ngay, chuan hoa chuoi, noi bang) va thuoc tinh thong ke. |
 | `QuyTrinhLamSach` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lam_sach.py` | Ke thua `BoLamSach` de dieu phoi quy trinh lam sach theo `cau_hinh.yaml` va thong ke 4 loai khuyet tat. |
-| `BoPhanTich` | `src/nhom33_phan_tich_thoi_gian_giao_hang/phan_tich.py` | Tinh cac bien thoi gian giao hang vector hoa bang NumPy, tong hop thong ke theo nhom va tra loi cac cau hoi nghien cuu. |
-| `VeBieuDo` | `src/nhom33_phan_tich_thoi_gian_giao_hang/bieu_do.py` | Nhan doi tuong `BoPhanTich` (quan he chua) va xuat 6 bieu do PNG do phan giai cao (>= 150 dpi) vao thu muc dich. |
+| `BoPhanTich` | `src/nhom33_phan_tich_thoi_gian_giao_hang/phan_tich.py` | Tinh cac bien thoi gian giao hang, `thang_mua`, `quy_mua` vector hoa bang NumPy, tong hop thong ke theo danh muc/thang/quy va tra loi cac cau hoi nghien cuu. |
+| `VeBieuDo` | `src/nhom33_phan_tich_thoi_gian_giao_hang/bieu_do.py` | Nhan doi tuong `BoPhanTich` (quan he chua) va xuat 7 bieu do PNG do phan giai cao (>= 150 dpi) vao thu muc dich. |
 | `DuLieuError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Dinh nghia lop ngoai le goc cho cac loi du lieu va cau hinh trong toan du an. |
 | `CauHinhError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi tep `cau_hinh.yaml` thieu hoac sai cau truc. |
 | `KhongTimThayTepError` | `src/nhom33_phan_tich_thoi_gian_giao_hang/lop_co_so.py` | Phat ngoai le khi duong dan tep hoac thu muc du lieu dau vao khong ton tai. |
@@ -138,12 +138,16 @@ Tren bo du lieu hop nhat, khau lam sach xu ly gia tri thieu, ban ghi trung lap, 
 
 Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi chay `python chay.py --giai-doan tat-ca`:
 
-* **Quy mo phan tich:** lay so dong va so nhom danh muc truc tiep tu `ket_qua/tom_tat.json` sau lan chay gan nhat.
+* **Quy mo phan tich:** **`108.643` dong** mat hang hoan tat tren **`73` nhom danh muc** va **`23` thang** co du lieu (`2016-09` den `2018-08`; lay truc tiep tu `ket_qua/tom_tat.json`).
 * **Thoi gian giao hang thuc te:**
   * Trung binh: **`12,47` ngay**
   * Trung vi (Median): **`10,18` ngay**
   * Phan vi 90 (P90): **`22,91` ngay** *(90% don hang duoc giao trong vong 22,91 ngay; phan bo lech phai do mot so don keo dai)*
-* **Ty le giao tre so voi du kien:** **`7,89%`** tong so dong mat hang; quy co ty le giao tre cao nhat la **`2016Q3`**.
+* **Ty le giao tre so voi du kien:** **`7,89%`** tong so dong mat hang; quy co ty le giao tre cao nhat la **`2016Q3`** (`100%` tren `3` dong thu nghiem; trong cac quy van hanh quy mo lon thi **`2018Q1`** cao nhat voi **`14,25%`**).
+* **Bien dong theo thang (`tong_hop_theo_thang.csv`):**
+  * Thang co nhieu don hang nhat: **`2017-11`** (**`8.356` dong** dip cao diem Black Friday), keo thoi gian giao trung binh tang tu `11,71` ngay (`2017-10`) len **`15,05` ngay** va ty le giao tre tang tu `5,01%` len **`13,76%`**.
+  * Thang co thoi gian giao trung binh cham nhat va ty le giao tre cao nhat toan tap la **`2016-09`** (`54,81` ngay, tre `100%` tren `3` dong khoi chay). Xet giai doan van hanh chinh thuc (`2017-01` – `2018-08`), **`2018-02`** giao cham nhat (**`16,94` ngay**, tre **`15,86%`**) va **`2018-03`** co ty le giao tre dinh diem (**`20,47%`** tren `7.884` dong, TB **`16,05` ngay**), truoc khi rut ngan manh xuong **`7,70` ngay** vao `2018-08`.
+  * Phi van chuyen trung binh theo thang on dinh quanh **`19,0 – 20,0` BRL** trong nam 2017 va tang len **`20,59 – 22,96` BRL** vao giua nam 2018 (cao nhat o `2018-07` voi **`22,96` BRL**).
 * **Phi van chuyen va tuong quan voi thoi gian giao:**
   * Phi van chuyen trung binh: **`19,98` BRL**
   * He so tuong quan Pearson giua phi van chuyen va thoi gian giao hang: **`0,215`** *(tuong quan duong muc yeu — phi ship cao hon co xu huong giao lau hon do hang cong kenh hoac khoang cach xa, nhung khong phai yeu to quyet dinh duy nhat)*.
@@ -152,9 +156,9 @@ Toan bo cac con so duoi day trung khop voi tep `ket_qua/tom_tat.json` sau khi ch
   * Danh muc giao cham nhat: **`moveis_escritorio`** (thoi gian giao trung binh **`20,84` ngay**; duoc ghi trong JSON bang khoa `thoi_gian_tb_danh_muc_giao_cham_nhat_ngay`).
   * Danh muc co phi van chuyen trung binh cao nhat: **`pcs`**.
 * **Cac san pham dau ra duoc tao tu dong:**
-  * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`, `h4_phan_bo_thoi_gian_va_chenh_lech.png`, `h5_ty_le_tre_va_phi_ship_top_danh_muc.png`, `h6_khoi_luong_phi_ship_va_thoi_gian_giao.png`.
-  * Bang tong hop (`ket_qua/bang/`): `tong_hop_theo_danh_muc.csv`, `tong_hop_theo_quy.csv`.
-  * Bo kiem thu hien co 27 ham `test_*`. Can chay `pytest -q` va `ruff check .` tren may truoc khi ghi ket qua dat/khong dat vao bao cao.
+  * Bieu do (`ket_qua/hinh/`): `h1_thoi_gian_giao_top_danh_muc.png`, `h2_phi_ship_va_thoi_gian_giao.png`, `h3_xu_huong_giao_hang_theo_quy.png`, `h4_phan_bo_thoi_gian_va_chenh_lech.png`, `h5_ty_le_tre_va_phi_ship_top_danh_muc.png`, `h6_khoi_luong_phi_ship_va_thoi_gian_giao.png`, `h7_xu_huong_giao_hang_theo_thang.png`.
+  * Bang tong hop (`ket_qua/bang/`): `tong_hop_theo_danh_muc.csv`, `tong_hop_theo_quy.csv`, `tong_hop_theo_thang.csv`.
+  * Bo kiem thu hien co 29 ham `test_*`. Da chay `pytest -q` (`29 passed`) va `ruff check .` (`All checks passed!`).
 
 ## Moi truong
 
